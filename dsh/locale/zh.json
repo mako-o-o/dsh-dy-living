@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "dyLiving",
+    "description": "在 DSH 里看抖音直播：官网分类发现、按昵称搜索、收藏并显示开播状态、右侧栏边工作边看、弹幕导出与房间内嵌 AI 分析。Host 随插件在 DSH 内运行，不需要 Python 或单独的后端服务。",
+    "detail": "docs/DETAIL.md"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "dyLiving",
+    "description": "Watch Douyin live streams inside DSH with official category discovery, streamer search, favorites with live status, a right-sidebar player, danmaku export and inline AI analysis in the room. The Host runs inside DSH; no Python or separate backend is needed.",
+    "detail": "docs/DETAIL.en.md"
+  }
+}
