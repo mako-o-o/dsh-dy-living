@@ -25,6 +25,24 @@ This plugin bundles or adapts the following third-party code:
 - License: Apache License 2.0
 - Bundled into `client.js` as the HLS fallback player. The package declares Apache-2.0; see the upstream project for the full license text.
 
+## abogus
+
+- Package: `abogus` 2.1.1
+- Project: <https://github.com/sobird/abogus>
+- License: MIT
+- Bundled into `host/index.js` for `a_bogus` / `ttwid` / `verifyFp` web request signing. The package declares MIT; see the upstream project for the full license text.
+
+## Douyin web protocol references
+
+The optional account, follow and live-reply features use Douyin's web passport and web endpoints. The protocol details (QR login flow, passport signing helper shape, follow-list/follow endpoints, live chat send parameters and `a_bogus` usage) were checked against these public projects. No source files from them are bundled; the implementation in `src/host/account.js` was written for this plugin.
+
+- <https://github.com/56dz/DouyinAPI> — GPL-3.0 license declared in its package metadata.
+- <https://github.com/mafqla/douyin-api> — GPL-3.0 license file in the repository.
+- <https://github.com/cvv-cat/DouYin_Spider> — no LICENSE file was found during the 2026-12-30 inspection.
+- <https://github.com/athlon18/douyin-live-client> — no LICENSE file was found during the 2026-12-30 inspection.
+
+These references are listed for attribution and review. Before redistributing this plugin, review the upstream licenses and confirm whether any protocol-derived implementation needs additional permissions.
+
 ## esbuild
 
 - Build-time only (not redistributed); MIT License.

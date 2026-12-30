@@ -9636,8 +9636,8 @@
     sidebarEmptyTitle: "\u8FD8\u6CA1\u6709\u6B63\u5728\u64AD\u653E\u7684\u76F4\u64AD",
     sidebarEmptySub: "\u6536\u85CF\u76F4\u64AD\u95F4\u540E\uFF0C\u53EF\u4EE5\u5728\u8FD9\u91CC\u4E00\u8FB9\u5DE5\u4F5C\u4E00\u8FB9\u770B\u76F4\u64AD\u548C\u5F39\u5E55\u3002",
     sidebarEmptyHint: "\u6253\u5F00\u5DE5\u4F5C\u53F0\uFF0C\u641C\u7D22\u4E3B\u64AD\u6216\u4ECE\u5B98\u7F51\u5206\u7C7B\u91CC\u6311\u4E00\u4E2A\u76F4\u64AD\u95F4\u3002",
-    sidebarFavorites: "\u6536\u85CF\u623F\u95F4",
-    sidebarNoFavorites: "\u8FD8\u6CA1\u6709\u6536\u85CF\u7684\u76F4\u64AD\u95F4",
+    sidebarFavorites: "\u6536\u85CF / \u5173\u6CE8",
+    sidebarNoFavorites: "\u8FD8\u6CA1\u6709\u6536\u85CF\u6216\u5173\u6CE8\u7684\u76F4\u64AD\u95F4",
     sidebarAudioOnlyTitle: "\u4EC5\u58F0\u97F3\u64AD\u653E\u4E2D",
     discoverTitle: "\u53D1\u73B0\u76F4\u64AD",
     discoverSubtitle: "\u4ECE\u6296\u97F3\u76F4\u64AD\u5B98\u7F51\u5206\u7C7B\u91CC\u6311\u4E00\u4E2A\u6B63\u5728\u76F4\u64AD\u7684\u623F\u95F4\uFF0C\u6216\u6309\u4E3B\u64AD\u6635\u79F0\u641C\u7D22\u3002",
@@ -9660,8 +9660,9 @@
     discoverSubcategories: "\u5B50\u5206\u7C7B",
     discoverNoCategories: "\u6CA1\u6709\u8BFB\u5230\u5B98\u7F51\u5206\u7C7B",
     discoverRefresh: "\u5237\u65B0\u5206\u7C7B",
-    favoritesLabel: "\u6536\u85CF",
-    favoritesEmpty: "\u8FD8\u6CA1\u6709\u6536\u85CF\u623F\u95F4\uFF0C\u70B9\u623F\u95F4\u65C1\u7684\u661F\u6807\u6536\u85CF",
+    favoritesLabel: "\u6536\u85CF / \u5173\u6CE8",
+    favoritesEmpty: "\u8FD8\u6CA1\u6709\u6536\u85CF\u6216\u5173\u6CE8\u76F4\u64AD\uFF0C\u626B\u7801\u767B\u5F55\u540E\u53EF\u5728\u8FD9\u91CC\u770B\u5230\u5173\u6CE8\u7684\u4E3B\u64AD",
+    favoritesFollowed: "\u5DF2\u5173\u6CE8",
     favoriteAdd: "\u6536\u85CF\u623F\u95F4",
     favoriteRemove: "\u53D6\u6D88\u6536\u85CF",
     favoriteLive: "\u76F4\u64AD\u4E2D",
@@ -9735,6 +9736,59 @@
     settingsWorkspaceGear: "\u76F4\u64AD\u8BBE\u7F6E",
     settingsSheetTitle: "\u76F4\u64AD\u8BBE\u7F6E",
     bucketEmpty: "\u8FD8\u6CA1\u6709\u4FDD\u5B58\u7684\u623F\u95F4",
+    accountTitle: "\u6296\u97F3\u8D26\u53F7",
+    accountAria: "\u6296\u97F3\u8D26\u53F7\u4E0E\u5173\u6CE8",
+    accountIntro: "\u7528\u6296\u97F3 App \u626B\u7801\u767B\u5F55\uFF0C\u767B\u5F55\u6001\u53EA\u4FDD\u5B58\u5728\u672C\u673A\u3002",
+    accountRisk: "\u4F7F\u7528\u7F51\u9875\u7248\u975E\u5B98\u65B9\u63A5\u53E3\uFF0C\u53EF\u80FD\u89E6\u53D1\u5B89\u5168\u9A8C\u8BC1\u6216\u98CE\u63A7\uFF1B\u8BF7\u4F4E\u9891\u3001\u624B\u52A8\u4F7F\u7528\u3002",
+    accountChecking: "\u6B63\u5728\u68C0\u67E5\u767B\u5F55\u72B6\u6001\u2026",
+    accountLogin: "\u626B\u7801\u767B\u5F55",
+    accountRefreshQr: "\u5237\u65B0\u4E8C\u7EF4\u7801",
+    accountQrLoading: "\u6B63\u5728\u751F\u6210\u4E8C\u7EF4\u7801\u2026",
+    accountQrWaiting: "\u8BF7\u7528\u6296\u97F3 App \u626B\u7801",
+    accountQrScanned: "\u5DF2\u626B\u7801\uFF0C\u8BF7\u5728\u624B\u673A\u4E0A\u786E\u8BA4",
+    accountQrExpired: "\u4E8C\u7EF4\u7801\u5DF2\u8FC7\u671F\uFF0C\u8BF7\u5237\u65B0",
+    accountQrError: "\u4E8C\u7EF4\u7801\u751F\u6210\u5931\u8D25",
+    accountQrMfa: "\u9700\u8981\u77ED\u4FE1\u9A8C\u8BC1\u7801",
+    accountQrConfirmed: "\u767B\u5F55\u6210\u529F",
+    accountSmsPlaceholder: "\u8F93\u5165\u77ED\u4FE1\u9A8C\u8BC1\u7801",
+    accountSmsSend: "\u53D1\u9001\u9A8C\u8BC1\u7801",
+    accountSmsVerify: "\u9A8C\u8BC1",
+    accountSmsSent: "\u9A8C\u8BC1\u7801\u5DF2\u53D1\u9001\uFF0C\u8BF7\u67E5\u6536\u77ED\u4FE1",
+    accountSmsSendFailed: "\u53D1\u9001\u9A8C\u8BC1\u7801\u5931\u8D25",
+    accountLogout: "\u9000\u51FA\u767B\u5F55",
+    accountLoggedIn: "\u5DF2\u767B\u5F55",
+    accountUserId: "UID",
+    accountFollowingTitle: "\u6211\u7684\u5173\u6CE8",
+    accountFollowingUsers: "\u5173\u6CE8\u7684\u4E3B\u64AD",
+    accountFollowingLive: "\u6B63\u5728\u76F4\u64AD",
+    accountFollowingEmpty: "\u6682\u65E0\u5173\u6CE8\u76F4\u64AD",
+    accountFollowingNoUsers: "\u6682\u65E0\u5173\u6CE8",
+    accountFollowingRefresh: "\u5237\u65B0\u5173\u6CE8",
+    accountFollowingLoading: "\u6B63\u5728\u8BFB\u53D6\u5173\u6CE8\u5217\u8868\u2026",
+    accountFollowingOpen: "\u8FDB\u5165\u76F4\u64AD\u95F4",
+    accountFailed: "\u8D26\u53F7\u8BF7\u6C42\u5931\u8D25\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5",
+    accountNeedLogin: "\u8BF7\u5148\u626B\u7801\u767B\u5F55\u6296\u97F3\u8D26\u53F7",
+    smsCodeRequired: "\u8BF7\u8F93\u5165\u77ED\u4FE1\u9A8C\u8BC1\u7801",
+    followAdd: "\u5173\u6CE8\u4E3B\u64AD",
+    followRemove: "\u53D6\u6D88\u5173\u6CE8",
+    followFailed: "\u5173\u6CE8\u64CD\u4F5C\u5931\u8D25",
+    followingFailed: "\u8BFB\u53D6\u5173\u6CE8\u5217\u8868\u5931\u8D25",
+    followingNoRoom: "\u5F53\u524D\u6CA1\u6709\u53EF\u5173\u6CE8\u7684\u76F4\u64AD\u95F4",
+    replyAi: "AI \u56DE\u590D",
+    replyAiRunning: "AI \u751F\u6210\u4E2D\u2026",
+    replyPlaceholder: "\u56DE\u590D\u5F39\u5E55\uFF0C\u652F\u6301 @ \u6635\u79F0\u2026",
+    replyInputAria: "\u56DE\u590D\u5F39\u5E55",
+    replySend: "\u53D1\u9001\u56DE\u590D",
+    replyMention: "@",
+    replyMentionAria: "\u63D0\u53CA\u5F39\u5E55\u91CC\u7684\u89C2\u4F17",
+    replyMentionTitle: "\u9009\u62E9\u8981 @ \u7684\u89C2\u4F17",
+    replyMentionEmpty: "\u6682\u65E0\u53EF @ \u7684\u89C2\u4F17",
+    replyFilled: "AI \u56DE\u590D\u5DF2\u586B\u5165\uFF0C\u786E\u8BA4\u540E\u518D\u53D1\u9001",
+    replySent: "\u56DE\u590D\u5DF2\u53D1\u9001",
+    replyFailed: "\u56DE\u590D\u53D1\u9001\u5931\u8D25",
+    replySuggestFailed: "AI \u751F\u6210\u56DE\u590D\u5931\u8D25",
+    replyNeedLogin: "\u8BF7\u5148\u626B\u7801\u767B\u5F55\u6296\u97F3\u8D26\u53F7\u518D\u56DE\u590D",
+    replyEmpty: "\u56DE\u590D\u5185\u5BB9\u4E0D\u80FD\u4E3A\u7A7A",
     qualityLabels: {}
   };
   var EN = {
@@ -9847,8 +9901,8 @@
     sidebarEmptyTitle: "No live stream playing",
     sidebarEmptySub: "Favorite rooms to watch live and danmaku here while you work.",
     sidebarEmptyHint: "Open the workspace to search a streamer or pick a room from official categories.",
-    sidebarFavorites: "Favorite rooms",
-    sidebarNoFavorites: "No favorite rooms yet",
+    sidebarFavorites: "Favorites / follows",
+    sidebarNoFavorites: "No favorite or followed rooms yet",
     sidebarAudioOnlyTitle: "Playing audio only",
     discoverTitle: "Discover live",
     discoverSubtitle: "Pick a live room from official Douyin Live categories, or search by streamer nickname.",
@@ -9871,8 +9925,9 @@
     discoverSubcategories: "Subcategories",
     discoverNoCategories: "No official categories loaded",
     discoverRefresh: "Refresh categories",
-    favoritesLabel: "Favorites",
-    favoritesEmpty: "No favorite rooms yet \u2014 star a room to pin it here",
+    favoritesLabel: "Favorites / follows",
+    favoritesEmpty: "No favorites or followed live rooms yet. Log in to see creators you follow here.",
+    favoritesFollowed: "Followed",
     favoriteAdd: "Favorite room",
     favoriteRemove: "Remove favorite",
     favoriteLive: "Live",
@@ -9946,6 +10001,59 @@
     settingsWorkspaceGear: "Live settings",
     settingsSheetTitle: "Live settings",
     bucketEmpty: "No saved rooms yet",
+    accountTitle: "Douyin account",
+    accountAria: "Douyin account and follows",
+    accountIntro: "Scan with the Douyin app. The session stays on this machine only.",
+    accountRisk: "Uses unofficial web endpoints. Security checks or rate limits are possible; use manually and sparingly.",
+    accountChecking: "Checking login status\u2026",
+    accountLogin: "Scan to log in",
+    accountRefreshQr: "Refresh QR code",
+    accountQrLoading: "Generating QR code\u2026",
+    accountQrWaiting: "Scan with the Douyin app",
+    accountQrScanned: "Scanned \u2014 confirm on your phone",
+    accountQrExpired: "QR code expired \u2014 refresh to retry",
+    accountQrError: "Could not create the QR code",
+    accountQrMfa: "SMS verification required",
+    accountQrConfirmed: "Logged in",
+    accountSmsPlaceholder: "SMS code",
+    accountSmsSend: "Send code",
+    accountSmsVerify: "Verify",
+    accountSmsSent: "Code sent \u2014 check your SMS",
+    accountSmsSendFailed: "Could not send the SMS code",
+    accountLogout: "Log out",
+    accountLoggedIn: "Logged in",
+    accountUserId: "UID",
+    accountFollowingTitle: "My follows",
+    accountFollowingUsers: "Followed creators",
+    accountFollowingLive: "Live now",
+    accountFollowingEmpty: "No followed live rooms",
+    accountFollowingNoUsers: "No follows yet",
+    accountFollowingRefresh: "Refresh follows",
+    accountFollowingLoading: "Loading followed accounts\u2026",
+    accountFollowingOpen: "Open live room",
+    accountFailed: "Account request failed \u2014 try again later",
+    accountNeedLogin: "Scan to log in to Douyin first",
+    smsCodeRequired: "Enter the SMS code",
+    followAdd: "Follow creator",
+    followRemove: "Unfollow",
+    followFailed: "Follow action failed",
+    followingFailed: "Could not load follows",
+    followingNoRoom: "No room to follow right now",
+    replyAi: "AI reply",
+    replyAiRunning: "Generating\u2026",
+    replyPlaceholder: "Reply to a viewer, @name supported\u2026",
+    replyInputAria: "Reply to chat",
+    replySend: "Send reply",
+    replyMention: "@",
+    replyMentionAria: "Mention a viewer",
+    replyMentionTitle: "Choose a viewer to @mention",
+    replyMentionEmpty: "No viewers to mention yet",
+    replyFilled: "AI reply inserted \u2014 review before sending",
+    replySent: "Reply sent",
+    replyFailed: "Could not send the reply",
+    replySuggestFailed: "AI reply failed",
+    replyNeedLogin: "Scan to log in to Douyin before replying",
+    replyEmpty: "Reply cannot be empty",
     qualityLabels: {}
   };
   function qualityText(quality) {
@@ -10226,6 +10334,12 @@
         return /* @__PURE__ */ React.createElement("svg", { ...base }, /* @__PURE__ */ React.createElement("path", { d: "M4 7h16M4 12h16M4 17h16" }));
       case "both":
         return /* @__PURE__ */ React.createElement("svg", { ...base }, /* @__PURE__ */ React.createElement("rect", { x: "3.5", y: "4", width: "7.5", height: "16", rx: "2" }), /* @__PURE__ */ React.createElement("rect", { x: "14", y: "4", width: "6.5", height: "7", rx: "2" }), /* @__PURE__ */ React.createElement("rect", { x: "14", y: "14", width: "6.5", height: "6", rx: "2" }));
+      case "user":
+        return /* @__PURE__ */ React.createElement("svg", { ...base }, /* @__PURE__ */ React.createElement("circle", { cx: "12", cy: "8.2", r: "3.7" }), /* @__PURE__ */ React.createElement("path", { d: "M4.8 20c.7-3.4 3.4-5.4 7.2-5.4s6.5 2 7.2 5.4" }));
+      case "qrcode":
+        return /* @__PURE__ */ React.createElement("svg", { ...base }, /* @__PURE__ */ React.createElement("rect", { x: "4", y: "4", width: "6.2", height: "6.2", rx: "1.2" }), /* @__PURE__ */ React.createElement("rect", { x: "13.8", y: "4", width: "6.2", height: "6.2", rx: "1.2" }), /* @__PURE__ */ React.createElement("rect", { x: "4", y: "13.8", width: "6.2", height: "6.2", rx: "1.2" }), /* @__PURE__ */ React.createElement("path", { d: "M14 14h2.4v2.4H14zM18 14h2v2M14 18v2h2.4M18 18h2v2" }));
+      case "at":
+        return /* @__PURE__ */ React.createElement("svg", { ...base }, /* @__PURE__ */ React.createElement("circle", { cx: "12", cy: "12", r: "4" }), /* @__PURE__ */ React.createElement("path", { d: "M16 8v4.5a2.5 2.5 0 0 0 4.3 1.7A9 9 0 1 0 17 20" }));
       default:
         return null;
     }
@@ -10477,7 +10591,13 @@
         lastQuality: typeof item.lastQuality === "string" ? item.lastQuality : "",
         lastPlayedAt: Number.isFinite(Number(item.lastPlayedAt)) ? Number(item.lastPlayedAt) : 0,
         addedAt: Number.isFinite(Number(item.addedAt)) ? Number(item.addedAt) : Date.now(),
-        favorite: item.favorite === true
+        favorite: item.favorite === true,
+        owner: item.owner && typeof item.owner === "object" ? {
+          uid: String(item.owner.uid || ""),
+          secUid: String(item.owner.secUid || ""),
+          nickname: typeof item.owner.nickname === "string" ? item.owner.nickname.slice(0, 80) : "",
+          avatar: typeof item.owner.avatar === "string" ? item.owner.avatar.slice(0, 500) : ""
+        } : null
       });
       if (rooms.length >= MAX_ROOMS) break;
     }
@@ -10530,6 +10650,33 @@
       search: { query: "", status: "idle", results: [], matchedLinks: 0, error: "" }
     };
   }
+  function idleAccount() {
+    return {
+      status: "idle",
+      user: null,
+      error: "",
+      qr: null,
+      followingUsers: [],
+      followingLive: [],
+      followingStatus: "idle",
+      followingError: "",
+      followingLoadedAt: 0,
+      followBusy: false,
+      followError: ""
+    };
+  }
+  function idleReply() {
+    return {
+      draft: "",
+      targetId: "",
+      targetName: "",
+      busyId: "",
+      sending: false,
+      error: "",
+      notice: "",
+      focusAt: 0
+    };
+  }
   function findLastIndex(list, predicate) {
     for (let i = list.length - 1; i >= 0; i -= 1) {
       if (predicate(list[i], i)) return i;
@@ -10553,7 +10700,9 @@
       workspaceMounted: false,
       sidebarVisible: false,
       rightSidebarAvailable: false,
-      analysis: null
+      analysis: null,
+      account: idleAccount(),
+      reply: idleReply()
     };
     const listeners = /* @__PURE__ */ new Set();
     let disposed = false;
@@ -10563,6 +10712,10 @@
     let openRightSidebarAction = null;
     let analysisController = null;
     let analysisSeq = 0;
+    let accountInitStarted = false;
+    let qrPollTimer = null;
+    let qrSeq = 0;
+    let replyNoticeTimer = null;
     let surfaceTimer = null;
     let statusPollTimer = null;
     let statusInFlight = false;
@@ -10868,6 +11021,14 @@
         if (typeof partial[key] === "string" && partial[key].trim() !== "") clean[key] = partial[key].trim().slice(0, key === "inputRaw" ? 500 : 160);
       }
       if (typeof partial.favorite === "boolean") clean.favorite = partial.favorite;
+      if (partial.owner && typeof partial.owner === "object") {
+        clean.owner = {
+          uid: String(partial.owner.uid || ""),
+          secUid: String(partial.owner.secUid || ""),
+          nickname: typeof partial.owner.nickname === "string" ? partial.owner.nickname.slice(0, 80) : "",
+          avatar: typeof partial.owner.avatar === "string" ? partial.owner.avatar.slice(0, 500) : ""
+        };
+      }
       if (Number.isFinite(Number(partial.lastPlayedAt))) clean.lastPlayedAt = Number(partial.lastPlayedAt);
       else if (touch) clean.lastPlayedAt = Date.now();
       let room;
@@ -10883,6 +11044,7 @@
           lastPlayedAt: 0,
           addedAt: Date.now(),
           favorite: false,
+          owner: null,
           ...clean
         };
       }
@@ -11189,6 +11351,7 @@
         roomId: room.roomId,
         title: room.title,
         nickname: room.nickname || "",
+        owner: room.owner || null,
         qualities: room.qualities,
         currentQualityId: quality.id,
         currentQualityLabel: qualityFull(quality),
@@ -11471,7 +11634,15 @@
       const requestedQualityId = isInput ? prefs.defaultQuality : opts.room && opts.room.lastQuality || prefs.defaultQuality;
       const requestedQualityLabel = qualityName(requestedQualityId, state.lang);
       const existingRoom = targetRoomId ? state.rooms.find((room2) => room2.roomId === targetRoomId) : null;
-      if (targetRoomId) upsertRoom({ roomId: targetRoomId, inputRaw: isInput ? inputRaw : "" });
+      if (targetRoomId) {
+        upsertRoom({
+          roomId: targetRoomId,
+          inputRaw: isInput ? inputRaw : "",
+          title: opts.room?.title || "",
+          nickname: opts.room?.nickname || "",
+          owner: opts.room?.owner || null
+        });
+      }
       const displayTarget = targetRoomId ? targetRoomId : truncateText(inputRaw, 46);
       const promptText = isInput ? p.promptConnect(displayTarget, requestedQualityLabel) : p.promptOpenRoom(roomDisplayTitle(opts.room, c), opts.roomId, requestedQualityLabel);
       const retryInfo = targetRoomId ? { kind: "room", value: targetRoomId } : { kind: "input", value: inputRaw };
@@ -11597,6 +11768,7 @@
         roomId: room.roomId,
         title,
         nickname: room.nickname || "",
+        owner: room.owner || null,
         inputRaw: isInput ? inputRaw : existingRoom?.inputRaw || "",
         lastQuality: quality.id,
         lastPlayedAt: Date.now()
@@ -11631,10 +11803,10 @@
       void connectFlow({ mode: "input", inputRaw: value, directRoomId: direct });
       return true;
     }
-    function openRoom(roomId) {
+    function openRoom(roomId, roomMeta = null) {
       const id = String(roomId || "").trim();
       if (!id) return;
-      const room = state.rooms.find((item) => item.roomId === id);
+      const room = state.rooms.find((item) => item.roomId === id) || (roomMeta && String(roomMeta.roomId || "") === id ? roomMeta : null);
       if (!room) {
         if (/^\d{4,24}$/.test(id)) submitInput(id);
         return;
@@ -12045,6 +12217,352 @@
       abortAnalysis();
       if (state.analysis) emit({ analysis: null });
     }
+    function patchAccount(patch) {
+      if (disposed) return;
+      emit({ account: { ...state.account, ...patch } });
+    }
+    function stopQrPoll() {
+      if (qrPollTimer) {
+        clearTimeout(qrPollTimer);
+        qrPollTimer = null;
+      }
+    }
+    async function initAccount() {
+      if (accountInitStarted || disposed) return;
+      accountInitStarted = true;
+      patchAccount({ status: "loading", error: "" });
+      const data = await callApi("/account/status");
+      if (disposed) return;
+      if (data?.ok) {
+        const loggedIn = Boolean(data.loggedIn && data.user);
+        patchAccount({
+          status: loggedIn ? "loggedIn" : "loggedOut",
+          user: data.user || null,
+          error: data.error || ""
+        });
+        if (loggedIn) void refreshFollowing();
+      } else {
+        patchAccount({ status: "error", error: data?.message || getCopy(state.lang).accountFailed });
+      }
+    }
+    async function startQrLogin() {
+      if (disposed) return false;
+      stopQrPoll();
+      const seq = ++qrSeq;
+      patchAccount({
+        error: "",
+        qr: { token: "", dataUrl: "", state: "loading", expireAt: 0, error: "", mfa: false, smsSent: false }
+      });
+      const data = await callApi("/account/qr", { method: "POST", body: {} });
+      if (disposed || seq !== qrSeq) return false;
+      if (!data?.ok) {
+        patchAccount({
+          qr: {
+            ...state.account.qr || {},
+            state: "error",
+            error: data?.message || getCopy(state.lang).accountFailed
+          }
+        });
+        return false;
+      }
+      const qr = {
+        token: data.token,
+        dataUrl: data.qrDataUrl,
+        state: "waiting",
+        expireAt: Date.now() + (Number(data.expireSeconds) || 120) * 1e3,
+        error: "",
+        mfa: false,
+        smsSent: false
+      };
+      patchAccount({ qr });
+      scheduleQrPoll(qr.token, seq);
+      return true;
+    }
+    function scheduleQrPoll(token, seq, delay = 2e3) {
+      stopQrPoll();
+      qrPollTimer = setTimeout(() => {
+        qrPollTimer = null;
+        void pollQr(token, seq);
+      }, delay);
+    }
+    async function pollQr(token, seq = qrSeq) {
+      if (disposed || seq !== qrSeq) return;
+      const current = state.account.qr;
+      if (!current || current.token !== token || current.state === "mfa") return;
+      const data = await callApi("/account/qr/check", { method: "POST", body: { token } });
+      if (disposed || seq !== qrSeq || !state.account.qr || state.account.qr.token !== token) return;
+      if (data?.ok) {
+        if (data.state === "confirmed") {
+          stopQrPoll();
+          patchAccount({
+            status: "loggedIn",
+            user: data.user || null,
+            error: "",
+            qr: { ...state.account.qr, state: "confirmed", error: "" }
+          });
+          void refreshFollowing();
+          return;
+        }
+        if (data.state === "expired" || data.state === "error") {
+          patchAccount({ qr: { ...state.account.qr, state: data.state, error: data?.message || "" } });
+          return;
+        }
+        if (data.state === "mfa") {
+          patchAccount({ qr: { ...state.account.qr, state: "mfa", mfa: true, smsSent: Boolean(state.account.qr.smsSent), error: "" } });
+          return;
+        }
+        patchAccount({ qr: { ...state.account.qr, state: data.state || "waiting", error: "" } });
+        scheduleQrPoll(token, seq);
+        return;
+      }
+      if (data?.code === "QR_EXPIRED") {
+        patchAccount({ qr: { ...state.account.qr, state: "expired", error: data.message || "" } });
+        return;
+      }
+      if (data?.code === "NETWORK" || data?.code === "TIMEOUT") {
+        scheduleQrPoll(token, seq, 3e3);
+        return;
+      }
+      patchAccount({ qr: { ...state.account.qr, state: "error", error: data?.message || getCopy(state.lang).accountFailed } });
+    }
+    async function sendQrSms() {
+      const qr = state.account.qr;
+      if (!qr?.token) return false;
+      const data = await callApi("/account/qr/sms/send", { method: "POST", body: { token: qr.token } });
+      if (disposed || !state.account.qr || state.account.qr.token !== qr.token) return false;
+      if (!data?.ok) {
+        patchAccount({ qr: { ...state.account.qr, error: data?.message || getCopy(state.lang).accountFailed } });
+        return false;
+      }
+      patchAccount({ qr: { ...state.account.qr, smsSent: true, error: "" } });
+      return true;
+    }
+    async function verifyQrSms(code) {
+      const qr = state.account.qr;
+      if (!qr?.token) return false;
+      const value = String(code || "").trim();
+      if (!value) {
+        patchAccount({ qr: { ...state.account.qr, error: getCopy(state.lang).smsCodeRequired } });
+        return false;
+      }
+      const data = await callApi("/account/qr/sms/verify", { method: "POST", body: { token: qr.token, code: value } });
+      if (disposed || !state.account.qr || state.account.qr.token !== qr.token) return false;
+      if (!data?.ok) {
+        patchAccount({ qr: { ...state.account.qr, error: data?.message || getCopy(state.lang).accountFailed } });
+        return false;
+      }
+      patchAccount({ qr: { ...state.account.qr, state: "waiting", mfa: false, smsSent: false, error: "" } });
+      scheduleQrPoll(qr.token, qrSeq, 900);
+      return true;
+    }
+    function cancelQrLogin() {
+      stopQrPoll();
+      qrSeq += 1;
+      if (state.account.qr) patchAccount({ qr: null });
+    }
+    async function logoutAccount() {
+      stopQrPoll();
+      qrSeq += 1;
+      const data = await callApi("/account/logout", { method: "POST", body: {} });
+      if (disposed) return;
+      if (data?.ok) {
+        patchAccount({ ...idleAccount(), status: "loggedOut" });
+      } else {
+        patchAccount({ error: data?.message || getCopy(state.lang).accountFailed });
+      }
+      return data;
+    }
+    async function refreshFollowing() {
+      if (disposed || !state.account.user) return;
+      patchAccount({ followingStatus: "loading", followingError: "" });
+      const data = await callApi("/account/following");
+      if (disposed) return;
+      if (data?.ok) {
+        patchAccount({
+          followingStatus: "idle",
+          followingUsers: Array.isArray(data.users) ? data.users : [],
+          followingLive: Array.isArray(data.liveRooms) ? data.liveRooms : [],
+          followingLoadedAt: Number(data.fetchedAt) || Date.now(),
+          followingError: data.liveError || ""
+        });
+        return;
+      }
+      if (data?.code === "NOT_LOGGED_IN") {
+        patchAccount({ ...idleAccount(), status: "loggedOut", followingError: data.message || "" });
+        return;
+      }
+      patchAccount({ followingStatus: "error", followingError: data?.message || getCopy(state.lang).followingFailed });
+    }
+    function isFollowing(secUid) {
+      const id = String(secUid || "");
+      if (!id) return false;
+      return state.account.followingUsers.some((user) => user.secUid === id);
+    }
+    async function toggleFollow(roomId = state.activeRoomId) {
+      const id = String(roomId || "").trim();
+      if (!id) return { ok: false, message: getCopy(state.lang).followingNoRoom };
+      if (!state.account.user) return { ok: false, code: "NOT_LOGGED_IN", message: getCopy(state.lang).replyNeedLogin };
+      if (state.account.followBusy) return { ok: false, message: "" };
+      const owner = (state.roomData?.roomId === id ? state.roomData?.owner : null) || state.rooms.find((room) => room.roomId === id)?.owner || state.account.followingLive.find((room) => room.roomId === id) || {};
+      const secUid = owner.secUid || "";
+      const uid = owner.uid || "";
+      const following = isFollowing(secUid);
+      patchAccount({ followBusy: true, followError: "" });
+      const data = await callApi("/account/follow", {
+        method: "POST",
+        body: { roomId: id, secUid, uid, action: following ? "unfollow" : "follow" }
+      });
+      if (disposed) return data;
+      if (!data?.ok) {
+        patchAccount({ followBusy: false, followError: data?.message || getCopy(state.lang).followFailed });
+        return data;
+      }
+      let users = state.account.followingUsers.slice();
+      let live = state.account.followingLive.slice();
+      const targetSec = secUid || data.user?.secUid || "";
+      if (data.following) {
+        if (targetSec && !users.some((user) => user.secUid === targetSec)) {
+          users.push({
+            secUid: targetSec,
+            uid: uid || data.user?.uid || "",
+            nickname: owner.nickname || state.roomData?.nickname || state.rooms.find((room) => room.roomId === id)?.nickname || "",
+            avatar: owner.avatar || "",
+            uniqueId: ""
+          });
+        }
+        if (!live.some((room) => room.roomId === id)) {
+          const saved2 = state.rooms.find((room) => room.roomId === id) || {};
+          live.push({
+            roomId: id,
+            title: state.roomData?.title || saved2.title || `\u76F4\u64AD\u95F4 ${id}`,
+            nickname: owner.nickname || state.roomData?.nickname || saved2.nickname || "",
+            secUid: targetSec,
+            uid,
+            avatar: owner.avatar || "",
+            live: true,
+            status: 2,
+            viewerCount: null
+          });
+        }
+      } else {
+        users = users.filter((user) => user.secUid !== targetSec && (!uid || user.uid !== uid));
+        live = live.filter((room) => room.roomId !== id && (!targetSec || room.secUid !== targetSec));
+      }
+      patchAccount({ followBusy: false, followingUsers: users, followingLive: live, followError: "" });
+      return data;
+    }
+    function scheduleReplyNoticeClear() {
+      if (replyNoticeTimer) clearTimeout(replyNoticeTimer);
+      replyNoticeTimer = setTimeout(() => {
+        replyNoticeTimer = null;
+        if (disposed) return;
+        if (state.reply.notice || state.reply.error) {
+          emit({ reply: { ...state.reply, notice: "", error: "" } });
+        }
+      }, 3200);
+    }
+    function setReplyDraft(draft) {
+      emit({ reply: { ...state.reply, draft: String(draft ?? ""), error: "", notice: "" } });
+    }
+    function appendReplyMention(name) {
+      const clean = String(name || "").trim();
+      if (!clean) return;
+      const current = String(state.reply.draft || "");
+      const separator = current && !/\s$/.test(current) ? " " : "";
+      emit({
+        reply: {
+          ...state.reply,
+          draft: `${current}${separator}@${clean} `,
+          targetName: clean,
+          error: "",
+          notice: "",
+          focusAt: Date.now()
+        }
+      });
+    }
+    async function suggestReply(message) {
+      if (disposed || state.reply.busyId) return false;
+      const content = String(message?.content || "").trim();
+      if (!content) return false;
+      const messageId = String(message.id || "");
+      emit({
+        reply: {
+          ...state.reply,
+          busyId: messageId,
+          targetId: messageId,
+          targetName: message.user?.name || "",
+          error: "",
+          notice: ""
+        }
+      });
+      const roomId = state.activeRoomId || state.playback?.request?.roomId || "";
+      const room = state.rooms.find((item) => item.roomId === roomId) || null;
+      const data = await callApi("/reply/suggest", {
+        method: "POST",
+        body: {
+          roomTitle: state.roomData?.title || room?.title || "",
+          nickname: state.roomData?.nickname || room?.nickname || "",
+          userName: message.user?.name || "",
+          content,
+          lang: state.lang
+        }
+      });
+      if (disposed) return false;
+      if (!data?.ok) {
+        emit({ reply: { ...state.reply, busyId: "", error: data?.message || getCopy(state.lang).replySuggestFailed } });
+        scheduleReplyNoticeClear();
+        return false;
+      }
+      const name = String(message.user?.name || "").trim();
+      const text = data.text || "";
+      emit({
+        reply: {
+          ...state.reply,
+          busyId: "",
+          targetId: messageId,
+          targetName: name,
+          draft: `${name ? `@${name} ` : ""}${text}`,
+          focusAt: Date.now(),
+          notice: getCopy(state.lang).replyFilled,
+          error: ""
+        }
+      });
+      scheduleReplyNoticeClear();
+      return true;
+    }
+    async function sendReply(roomIdOverride = "") {
+      if (disposed || state.reply.sending) return { ok: false };
+      const content = String(state.reply.draft || "").trim();
+      if (!content) return { ok: false, code: "EMPTY", message: "" };
+      if (!state.account.user) {
+        emit({ reply: { ...state.reply, error: getCopy(state.lang).replyNeedLogin, notice: "" } });
+        scheduleReplyNoticeClear();
+        return { ok: false, code: "NOT_LOGGED_IN", message: getCopy(state.lang).replyNeedLogin };
+      }
+      const roomId = String(roomIdOverride || state.activeRoomId || state.playback?.request?.roomId || "").trim();
+      if (!roomId) return { ok: false, code: "NO_ROOM", message: "" };
+      emit({ reply: { ...state.reply, sending: true, error: "", notice: "" } });
+      const data = await callApi("/account/reply", { method: "POST", body: { roomId, content } });
+      if (disposed) return data;
+      if (!data?.ok) {
+        emit({ reply: { ...state.reply, sending: false, error: data?.message || getCopy(state.lang).replyFailed, notice: "" } });
+        scheduleReplyNoticeClear();
+        return data || { ok: false };
+      }
+      emit({
+        reply: {
+          ...state.reply,
+          sending: false,
+          draft: "",
+          targetId: "",
+          targetName: "",
+          error: "",
+          notice: getCopy(state.lang).replySent
+        }
+      });
+      scheduleReplyNoticeClear();
+      return data;
+    }
     async function startAnalysis() {
       if (disposed) return false;
       const prompt = buildDanmakuAnalysisPrompt(state, state.lang);
@@ -12215,6 +12733,14 @@
     }
     function dispose() {
       disposed = true;
+      if (qrPollTimer) {
+        clearTimeout(qrPollTimer);
+        qrPollTimer = null;
+      }
+      if (replyNoticeTimer) {
+        clearTimeout(replyNoticeTimer);
+        replyNoticeTimer = null;
+      }
       if (surfaceTimer) {
         clearTimeout(surfaceTimer);
         surfaceTimer = null;
@@ -12286,6 +12812,20 @@
       setOpenWorkspaceAction,
       setOpenRightSidebarAction,
       openRightSidebar,
+      initAccount,
+      startQrLogin,
+      pollQr,
+      sendQrSms,
+      verifyQrSms,
+      cancelQrLogin,
+      logoutAccount,
+      refreshFollowing,
+      isFollowing,
+      toggleFollow,
+      setReplyDraft,
+      appendReplyMention,
+      suggestReply,
+      sendReply,
       startAnalysis,
       stopAnalysis,
       clearAnalysis,
@@ -12864,6 +13404,80 @@ body:not([data-ds-dark-theme]) .dv-dm-name { color: #53689e; }
 .dv-sheet-close:hover { background: var(--dv-hover); color: var(--dv-text); }
 .dv-sheet-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 18px 24px 24px; }
 
+/* account / follow / reply */
+.dv-account-btn { position: relative; }
+.dv-account-thumb { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; display: block; }
+.dv-account-online { position: absolute; right: 4px; bottom: 4px; width: 7px; height: 7px; border-radius: 50%; background: var(--dv-green); box-shadow: 0 0 0 2px var(--dv-surface1); }
+.dv-follow-btn.is-following { color: var(--dv-blue); border-color: color-mix(in srgb, var(--dv-blue) 45%, var(--dv-border)); background: var(--dv-blue-soft); }
+.dv-follow-btn .dv-spinner { width: 12px; height: 12px; }
+.dv-account-modal { width: min(560px, calc(100vw - 40px)); }
+.dv-account-intro { margin: 2px 0 8px; color: var(--dv-text2); font-size: 13px; line-height: 1.65; }
+.dv-account-risk { display: flex; gap: 6px; margin: 0 0 14px; color: var(--dv-text4); font-size: 11.5px; line-height: 1.6; }
+.dv-account-risk .dv-icon { margin-top: 2px; }
+.dv-account-error { margin: 0 0 10px; padding: 8px 10px; border: 1px solid color-mix(in srgb, var(--dv-rose) 40%, var(--dv-border)); border-radius: 10px; background: var(--dv-rose-soft); color: var(--dv-text2); font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+.dv-account-modal .dv-btn { height: 34px; padding: 0 14px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid var(--dv-border); border-radius: 10px; background: var(--dv-surface1); color: var(--dv-text2); font-size: 12.5px; cursor: pointer; white-space: nowrap; }
+.dv-account-modal .dv-btn:hover:not(:disabled) { background: var(--dv-hover); color: var(--dv-text); }
+.dv-account-modal .dv-btn.primary { background: var(--dv-blue); border-color: var(--dv-blue); color: #fff; }
+.dv-account-modal .dv-btn.primary:hover:not(:disabled) { background: var(--dv-blue); color: #fff; filter: brightness(1.08); }
+.dv-account-modal .dv-btn .dv-spinner { width: 12px; height: 12px; }
+.dv-account-login { width: 100%; }
+.dv-account-qr-wrap { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 14px; border: 1px solid var(--dv-border); border-radius: 16px; background: var(--dv-surface1); }
+.dv-account-qr { width: 200px; height: 200px; padding: 8px; border-radius: 12px; background: #fff; object-fit: contain; image-rendering: pixelated; }
+.dv-account-qr-loading { width: 200px; height: 200px; display: grid; place-items: center; border-radius: 12px; background: var(--dv-surface2); }
+.dv-account-qr-label { color: var(--dv-text2); font-size: 12.5px; text-align: center; }
+.dv-account-mfa { width: 100%; max-width: 320px; display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+.dv-account-sms-input { height: 36px; padding: 0 11px; border: 1px solid var(--dv-border); border-radius: 10px; background: var(--dv-input); color: var(--dv-text); font-size: 13px; }
+.dv-account-sms-input:focus-visible { outline: 2px solid var(--dv-blue); outline-offset: 1px; }
+.dv-account-mfa-actions { display: flex; gap: 8px; justify-content: center; }
+.dv-account-profile { display: flex; align-items: center; gap: 12px; padding: 4px 0 16px; border-bottom: 1px solid var(--dv-border); }
+.dv-account-avatar { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; flex: none; }
+.dv-account-avatar-fallback { display: grid; place-items: center; background: var(--dv-surface3); color: var(--dv-text3); font-size: 15px; font-weight: 600; }
+.dv-account-profile-main { flex: 1; min-width: 0; }
+.dv-account-name { font-size: 15px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dv-account-uid { color: var(--dv-text4); font-size: 11px; margin-top: 2px; }
+.dv-account-section { padding-top: 16px; }
+.dv-account-section-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; color: var(--dv-text2); font-size: 12.5px; font-weight: 500; }
+.dv-account-refresh { display: inline-flex; align-items: center; gap: 5px; border: none; background: transparent; color: var(--dv-text3); font-size: 11.5px; cursor: pointer; padding: 4px 6px; border-radius: 7px; }
+.dv-account-refresh:hover:not(:disabled) { background: var(--dv-hover); color: var(--dv-text); }
+.dv-account-refresh .dv-spinner { width: 11px; height: 11px; }
+.dv-account-empty { padding: 12px; border: 1px dashed var(--dv-border); border-radius: 12px; color: var(--dv-text4); font-size: 12px; text-align: center; display: flex; align-items: center; justify-content: center; gap: 7px; }
+.dv-account-live-list { display: flex; flex-direction: column; gap: 6px; }
+.dv-account-live { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; border: 1px solid var(--dv-border); border-radius: 12px; background: var(--dv-surface1); color: var(--dv-text); text-align: left; cursor: pointer; }
+.dv-account-live:hover { background: var(--dv-hover); }
+.dv-account-live-avatar { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; flex: none; font-size: 13px; }
+.dv-account-live-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.dv-account-live-name { font-size: 12.5px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dv-account-live-title { color: var(--dv-text4); font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dv-account-user-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.dv-account-user { display: inline-flex; align-items: center; gap: 5px; max-width: 180px; padding: 4px 9px 4px 4px; border: 1px solid var(--dv-border); border-radius: 999px; background: var(--dv-surface1); }
+.dv-account-user-avatar { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; flex: none; font-size: 10px; }
+.dv-account-user-name { font-size: 11.5px; color: var(--dv-text2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dv-favorite-followed { padding: 1px 5px; border-radius: 5px; background: var(--dv-blue-soft); color: var(--dv-text2); font-size: 9.5px; }
+.dv-dm-ai { flex: none; width: 22px; height: 22px; margin-top: -1px; display: grid; place-items: center; border: none; border-radius: 6px; background: transparent; color: var(--dv-text4); cursor: pointer; opacity: .5; }
+.dv-dm-ai:hover, .dv-dm-ai:focus-visible, .dv-dm-ai.is-busy { opacity: 1; background: var(--dv-blue-soft); color: var(--dv-deep-hi); }
+.dv-dm-ai:disabled { cursor: default; }
+.dv-dm-ai .dv-spinner { width: 11px; height: 11px; }
+.dv-reply-bar { flex: none; position: relative; padding: 8px 12px; border-top: 1px solid var(--dv-border); background: var(--dv-surface1); }
+.dv-reply-row { display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 5px 0 6px; border: 1px solid var(--dv-border); border-radius: 12px; background: var(--dv-input); }
+.dv-reply-row:focus-within { border-color: color-mix(in srgb, var(--dv-blue) 55%, var(--dv-border)); }
+.dv-reply-at, .dv-reply-send { width: 27px; height: 27px; display: grid; place-items: center; flex: none; border: none; border-radius: 8px; background: transparent; color: var(--dv-text3); cursor: pointer; }
+.dv-reply-at:hover, .dv-reply-at.is-open { background: var(--dv-blue-soft); color: var(--dv-deep-hi); }
+.dv-reply-send { background: var(--dv-blue); color: #fff; }
+.dv-reply-send:disabled { opacity: .35; cursor: default; }
+.dv-reply-send .dv-spinner { width: 12px; height: 12px; }
+.dv-reply-input { flex: 1; min-width: 0; height: 100%; border: none; outline: none; background: transparent; color: var(--dv-text); font-size: 12.5px; }
+.dv-reply-input::placeholder { color: var(--dv-text4); }
+.dv-reply-msg { margin-bottom: 6px; padding: 5px 8px; border-radius: 8px; background: var(--dv-surface2); color: var(--dv-text2); font-size: 11px; line-height: 1.4; overflow-wrap: anywhere; }
+.dv-reply-msg.is-error { background: var(--dv-rose-soft); color: var(--dv-text2); }
+.dv-reply-mentions { position: absolute; left: 12px; right: 12px; bottom: calc(100% - 4px); z-index: 10; max-height: 180px; overflow-y: auto; display: flex; flex-wrap: wrap; gap: 6px; padding: 9px; border: 1px solid var(--dv-border-strong); border-radius: 12px; background: var(--dv-surface2); box-shadow: var(--dv-shadow); }
+.dv-reply-mention { height: 26px; padding: 0 9px; border: 1px solid var(--dv-border); border-radius: 8px; background: var(--dv-surface1); color: var(--dv-text2); font-size: 11.5px; cursor: pointer; max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dv-reply-mention:hover { background: var(--dv-hover); color: var(--dv-text); }
+.dv-reply-mention-empty { color: var(--dv-text4); font-size: 11.5px; padding: 3px 2px; }
+.dv-danmaku-card.is-compact .dv-reply-bar { padding: 7px 9px; }
+.dv-danmaku-card.is-compact .dv-reply-input { font-size: 12px; }
+.dv-dm-notice { bottom: 94px; }
+.dv-danmaku-card.is-compact .dv-dm-notice { bottom: 90px; }
+
 /* responsive */
 @media (max-width: 1160px) {
   .dv-body { grid-template-columns: minmax(0, 1fr) minmax(360px, 410px); }
@@ -12959,10 +13573,41 @@ body:not([data-ds-dark-theme]) .dv-dm-name { color: #53689e; }
     }
     return { known: false, online: false, label: c.favoriteChecking };
   }
+  function favoriteItems(state) {
+    const items = [];
+    const seen = /* @__PURE__ */ new Set();
+    const followedIds = new Set((state.account?.followingLive || []).map((room) => room.roomId));
+    for (const room of state.rooms.filter((item) => item.favorite)) {
+      if (!room?.roomId || seen.has(room.roomId)) continue;
+      seen.add(room.roomId);
+      items.push({ ...room, followed: followedIds.has(room.roomId) || Boolean(room.owner?.secUid && state.account?.followingUsers?.some((user) => user.secUid === room.owner.secUid)) });
+    }
+    for (const room of state.account?.followingLive || []) {
+      if (!room?.roomId || seen.has(room.roomId)) continue;
+      seen.add(room.roomId);
+      items.push({
+        roomId: room.roomId,
+        title: room.title || "",
+        nickname: room.nickname || "",
+        favorite: false,
+        followed: true,
+        live: true,
+        status: room.status ?? 2,
+        viewerCount: room.viewerCount ?? null,
+        owner: {
+          uid: room.uid || "",
+          secUid: room.secUid || "",
+          nickname: room.nickname || "",
+          avatar: room.avatar || ""
+        }
+      });
+    }
+    return items;
+  }
   function FavoritesBar({ store, state, c }) {
-    const favorites = state.rooms.filter((room) => room.favorite);
+    const favorites = favoriteItems(state);
     return /* @__PURE__ */ React.createElement("div", { className: `dv-favorites-bar${favorites.length === 0 ? " is-empty" : ""}` }, /* @__PURE__ */ React.createElement("span", { className: "dv-favorites-label" }, /* @__PURE__ */ React.createElement(Icon, { name: "starFilled", size: 12 }), c.favoritesLabel), favorites.length === 0 ? /* @__PURE__ */ React.createElement("span", { className: "dv-favorites-empty" }, c.favoritesEmpty) : /* @__PURE__ */ React.createElement("div", { className: "dv-favorites-scroll" }, favorites.map((room) => {
-      const info = roomStatusInfo(room.roomId, state, c);
+      const info = roomStatusInfo(room.roomId, state, c, room.followed ? { online: true } : null);
       const name = room.nickname || room.title || `${c.roomIdFallback} ${room.roomId}`;
       const active = room.roomId === state.activeRoomId;
       const aria = formatTemplate(c.favoriteStatusAria, { name, status: info.label });
@@ -12974,10 +13619,11 @@ body:not([data-ds-dark-theme]) .dv-dm-name { color: #53689e; }
           className: `dv-favorite-btn${active ? " is-active" : ""}`,
           title: aria,
           "aria-label": aria,
-          onClick: () => store.openRoom(room.roomId)
+          onClick: () => store.openRoom(room.roomId, room)
         },
         /* @__PURE__ */ React.createElement("span", { className: `dv-fav-dot${info.online ? " is-live" : info.known ? " is-off" : " is-checking"}` }),
         /* @__PURE__ */ React.createElement("span", { className: "dv-favorite-name" }, name),
+        room.followed ? /* @__PURE__ */ React.createElement("span", { className: "dv-favorite-followed" }, c.favoritesFollowed) : null,
         /* @__PURE__ */ React.createElement("span", { className: `dv-favorite-status${info.online ? " is-live" : ""}` }, info.label)
       );
     })));
@@ -13557,9 +14203,13 @@ body:not([data-ds-dark-theme]) .dv-dm-name { color: #53689e; }
     const feedRef = useRef(null);
     const menuRef = useRef(null);
     const noticeTimerRef = useRef(null);
+    const replyInputRef = useRef(null);
+    const lastReplyFocusRef = useRef(0);
     const [exportOpen, setExportOpen] = useState(false);
     const [notice, setNotice] = useState(null);
+    const [mentionOpen, setMentionOpen] = useState(false);
     const dm = state.danmaku;
+    const reply = state.reply;
     const status2 = dm.status;
     const paused = dm.paused;
     const following = state.prefs.followLatest;
@@ -13577,12 +14227,23 @@ body:not([data-ds-dark-theme]) .dv-dm-name { color: #53689e; }
     const visible = source.filter((message) => message.type === "chat" && chatIds.has(message.id) || message === lastEnter);
     const exportMessages = dm.messages.filter((message) => message.type === "chat");
     const analyzing = state.analysis?.status === "running";
+    const mentionNames = [];
+    for (let i = chatItems.length - 1; i >= 0; i -= 1) {
+      const name = String(chatItems[i].user?.name || "").trim();
+      if (name && !mentionNames.includes(name)) mentionNames.push(name);
+      if (mentionNames.length >= 8) break;
+    }
     useEffect(() => {
       if (!following || paused) return;
       const feed = feedRef.current;
       if (!feed) return;
       feed.scrollTop = feed.scrollHeight;
     }, [visible.length, dm.total, following, paused, status2]);
+    useEffect(() => {
+      if (!reply.focusAt || reply.focusAt === lastReplyFocusRef.current) return;
+      lastReplyFocusRef.current = reply.focusAt;
+      replyInputRef.current?.focus();
+    }, [reply.focusAt]);
     useEffect(() => () => {
       if (noticeTimerRef.current) clearTimeout(noticeTimerRef.current);
     }, []);
@@ -13753,7 +14414,18 @@ body:not([data-ds-dark-theme]) .dv-dm-name { color: #53689e; }
       if (message.type === "enter") {
         return /* @__PURE__ */ React.createElement("div", { key: message.id, className: "dv-dm-enter" }, /* @__PURE__ */ React.createElement("span", { className: "dv-enter-ic" }, /* @__PURE__ */ React.createElement(Icon, { name: "enter", size: 10 })), /* @__PURE__ */ React.createElement("span", null, message.user?.name || "", " ", message.content || ""));
       }
-      return /* @__PURE__ */ React.createElement("div", { key: message.id, className: "dv-dm-row" }, /* @__PURE__ */ React.createElement(DanmakuAvatar, { message }), /* @__PURE__ */ React.createElement("div", { className: "dv-dm-body" }, /* @__PURE__ */ React.createElement("span", { className: "dv-dm-name" }, message.user?.name || ""), " ", /* @__PURE__ */ React.createElement("span", { className: "dv-dm-text" }, message.content || "")));
+      return /* @__PURE__ */ React.createElement("div", { key: message.id, className: "dv-dm-row" }, /* @__PURE__ */ React.createElement(DanmakuAvatar, { message }), /* @__PURE__ */ React.createElement("div", { className: "dv-dm-body" }, /* @__PURE__ */ React.createElement("span", { className: "dv-dm-name" }, message.user?.name || ""), " ", /* @__PURE__ */ React.createElement("span", { className: "dv-dm-text" }, message.content || "")), /* @__PURE__ */ React.createElement(
+        "button",
+        {
+          type: "button",
+          className: `dv-dm-ai${reply.busyId === message.id ? " is-busy" : ""}`,
+          "aria-label": reply.busyId === message.id ? c.replyAiRunning : c.replyAi,
+          title: reply.busyId === message.id ? c.replyAiRunning : c.replyAi,
+          disabled: Boolean(reply.busyId),
+          onClick: () => void store.suggestReply(message)
+        },
+        reply.busyId === message.id ? /* @__PURE__ */ React.createElement("span", { className: "dv-spinner" }) : /* @__PURE__ */ React.createElement(Icon, { name: "sparkles", size: 12 })
+      ));
     }), !following && !paused && visible.length > 0 ? /* @__PURE__ */ React.createElement(
       "button",
       {
@@ -13762,7 +14434,218 @@ body:not([data-ds-dark-theme]) .dv-dm-name { color: #53689e; }
         onClick: () => store.setFollowLatest(true)
       },
       c.dmBackToLatest
-    ) : null), notice ? /* @__PURE__ */ React.createElement("div", { className: "dv-dm-notice", role: "status" }, notice) : null, /* @__PURE__ */ React.createElement("div", { className: "dv-dm-footer" }, /* @__PURE__ */ React.createElement("span", null, footerLeft), /* @__PURE__ */ React.createElement("span", null, footerRight)));
+    ) : null), /* @__PURE__ */ React.createElement("div", { className: "dv-reply-bar" }, reply.error || reply.notice ? /* @__PURE__ */ React.createElement("div", { className: `dv-reply-msg${reply.error ? " is-error" : ""}`, role: "status" }, reply.error || reply.notice) : null, mentionOpen ? /* @__PURE__ */ React.createElement("div", { className: "dv-reply-mentions", role: "menu", "aria-label": c.replyMentionTitle }, mentionNames.length === 0 ? /* @__PURE__ */ React.createElement("span", { className: "dv-reply-mention-empty" }, c.replyMentionEmpty) : mentionNames.map((name) => /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        key: name,
+        type: "button",
+        role: "menuitem",
+        className: "dv-reply-mention",
+        onClick: () => {
+          store.appendReplyMention(name);
+          setMentionOpen(false);
+        }
+      },
+      "@",
+      name
+    ))) : null, /* @__PURE__ */ React.createElement("div", { className: "dv-reply-row" }, /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        className: `dv-reply-at${mentionOpen ? " is-open" : ""}`,
+        "aria-label": c.replyMentionAria,
+        title: c.replyMentionAria,
+        "aria-haspopup": "menu",
+        "aria-expanded": mentionOpen,
+        onClick: () => setMentionOpen((open) => !open)
+      },
+      /* @__PURE__ */ React.createElement(Icon, { name: "at", size: 14 })
+    ), /* @__PURE__ */ React.createElement(
+      "input",
+      {
+        ref: replyInputRef,
+        className: "dv-reply-input",
+        value: reply.draft,
+        onChange: (event) => store.setReplyDraft(event.target.value),
+        placeholder: state.account.user ? c.replyPlaceholder : c.replyNeedLogin,
+        "aria-label": c.replyInputAria,
+        autoComplete: "off",
+        enterKeyHint: "send",
+        onKeyDown: (event) => {
+          if (event.key === "Enter" && !event.nativeEvent?.isComposing) {
+            event.preventDefault();
+            if (!reply.sending) void store.sendReply();
+          }
+        }
+      }
+    ), /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        className: "dv-reply-send",
+        "aria-label": c.replySend,
+        title: c.replySend,
+        disabled: reply.sending || !reply.draft.trim(),
+        onClick: () => void store.sendReply()
+      },
+      reply.sending ? /* @__PURE__ */ React.createElement("span", { className: "dv-spinner" }) : /* @__PURE__ */ React.createElement(Icon, { name: "arrowUp", size: 14 })
+    ))), notice ? /* @__PURE__ */ React.createElement("div", { className: "dv-dm-notice", role: "status" }, notice) : null, /* @__PURE__ */ React.createElement("div", { className: "dv-dm-footer" }, /* @__PURE__ */ React.createElement("span", null, footerLeft), /* @__PURE__ */ React.createElement("span", null, footerRight)));
+  }
+  function AccountModal({ store, state, c, onClose }) {
+    const { useEffect, useState } = React;
+    const account = state.account;
+    const qr = account.qr;
+    const user = account.user;
+    const loggedIn = account.status === "loggedIn" && Boolean(user);
+    const [smsCode, setSmsCode] = useState("");
+    const [smsBusy, setSmsBusy] = useState(false);
+    const [verifyBusy, setVerifyBusy] = useState(false);
+    const [logoutBusy, setLogoutBusy] = useState(false);
+    useEffect(() => {
+      if (qr?.state !== "mfa") setSmsCode("");
+    }, [qr?.state]);
+    const sendSms = async () => {
+      if (smsBusy) return;
+      setSmsBusy(true);
+      try {
+        await store.sendQrSms();
+      } finally {
+        setSmsBusy(false);
+      }
+    };
+    const verifySms = async () => {
+      if (verifyBusy || !smsCode.trim()) return;
+      setVerifyBusy(true);
+      try {
+        await store.verifyQrSms(smsCode.trim());
+      } finally {
+        setVerifyBusy(false);
+      }
+    };
+    const logout = async () => {
+      if (logoutBusy) return;
+      setLogoutBusy(true);
+      try {
+        await store.logoutAccount();
+      } finally {
+        setLogoutBusy(false);
+      }
+    };
+    let qrLabel = "";
+    if (qr) {
+      if (qr.state === "loading") qrLabel = c.accountQrLoading;
+      else if (qr.state === "waiting" || qr.state === "new") qrLabel = c.accountQrWaiting;
+      else if (qr.state === "scanned") qrLabel = c.accountQrScanned;
+      else if (qr.state === "confirmed") qrLabel = c.accountQrConfirmed;
+      else if (qr.state === "expired") qrLabel = c.accountQrExpired;
+      else if (qr.state === "mfa") qrLabel = c.accountQrMfa;
+      else qrLabel = c.accountQrError;
+    }
+    const qrError = qr?.error || (qr?.state === "error" ? c.accountQrError : "");
+    return /* @__PURE__ */ React.createElement("div", { className: "dv-sheet-layer" }, /* @__PURE__ */ React.createElement("div", { className: "dv-sheet-scrim", onClick: onClose }), /* @__PURE__ */ React.createElement("div", { className: "dv-sheet-modal dv-account-modal", role: "dialog", "aria-modal": "true", "aria-label": c.accountTitle }, /* @__PURE__ */ React.createElement("div", { className: "dv-sheet-head" }, /* @__PURE__ */ React.createElement("span", { className: "dv-sheet-title" }, c.accountTitle), /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        className: "dv-sheet-close",
+        "aria-label": c.close,
+        title: c.close,
+        onClick: onClose
+      },
+      /* @__PURE__ */ React.createElement(Icon, { name: "close", size: 17 })
+    )), /* @__PURE__ */ React.createElement("div", { className: "dv-sheet-scroll" }, account.error ? /* @__PURE__ */ React.createElement("div", { className: "dv-account-error" }, account.error) : null, loggedIn ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "dv-account-profile" }, user.avatar ? /* @__PURE__ */ React.createElement("img", { className: "dv-account-avatar", src: user.avatar, alt: "", referrerPolicy: "no-referrer" }) : /* @__PURE__ */ React.createElement("span", { className: "dv-account-avatar dv-account-avatar-fallback" }, /* @__PURE__ */ React.createElement(Icon, { name: "user", size: 20 })), /* @__PURE__ */ React.createElement("div", { className: "dv-account-profile-main" }, /* @__PURE__ */ React.createElement("div", { className: "dv-account-name" }, user.nickname || c.accountLoggedIn), /* @__PURE__ */ React.createElement("div", { className: "dv-account-uid" }, c.accountUserId, " ", user.uid)), /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        className: "dv-btn subtle",
+        disabled: logoutBusy,
+        onClick: logout
+      },
+      logoutBusy ? /* @__PURE__ */ React.createElement("span", { className: "dv-spinner" }) : c.accountLogout
+    )), /* @__PURE__ */ React.createElement("div", { className: "dv-account-section" }, /* @__PURE__ */ React.createElement("div", { className: "dv-account-section-head" }, /* @__PURE__ */ React.createElement("span", null, c.accountFollowingLive), /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        className: "dv-account-refresh",
+        disabled: account.followingStatus === "loading",
+        onClick: () => void store.refreshFollowing()
+      },
+      account.followingStatus === "loading" ? /* @__PURE__ */ React.createElement("span", { className: "dv-spinner" }) : /* @__PURE__ */ React.createElement(Icon, { name: "refresh", size: 13 }),
+      c.accountFollowingRefresh
+    )), account.followingError ? /* @__PURE__ */ React.createElement("div", { className: "dv-account-error" }, account.followingError) : null, account.followingStatus === "loading" && account.followingLive.length === 0 ? /* @__PURE__ */ React.createElement("div", { className: "dv-account-empty" }, c.accountFollowingLoading) : account.followingLive.length === 0 ? /* @__PURE__ */ React.createElement("div", { className: "dv-account-empty" }, c.accountFollowingEmpty) : /* @__PURE__ */ React.createElement("div", { className: "dv-account-live-list" }, account.followingLive.map((room) => {
+      const meta = {
+        roomId: room.roomId,
+        title: room.title || "",
+        nickname: room.nickname || "",
+        owner: {
+          uid: room.uid || "",
+          secUid: room.secUid || "",
+          nickname: room.nickname || "",
+          avatar: room.avatar || ""
+        }
+      };
+      return /* @__PURE__ */ React.createElement(
+        "button",
+        {
+          key: room.roomId,
+          type: "button",
+          className: "dv-account-live",
+          title: `${c.accountFollowingOpen} \xB7 ${room.title || room.roomId}`,
+          onClick: () => {
+            store.openRoom(room.roomId, meta);
+            onClose();
+          }
+        },
+        room.avatar ? /* @__PURE__ */ React.createElement("img", { className: "dv-account-live-avatar", src: room.avatar, alt: "", referrerPolicy: "no-referrer" }) : /* @__PURE__ */ React.createElement("span", { className: "dv-account-live-avatar dv-account-avatar-fallback" }, (room.nickname || room.title || "?").slice(0, 1)),
+        /* @__PURE__ */ React.createElement("span", { className: "dv-account-live-main" }, /* @__PURE__ */ React.createElement("span", { className: "dv-account-live-name" }, room.nickname || room.title || `${c.roomIdFallback} ${room.roomId}`), /* @__PURE__ */ React.createElement("span", { className: "dv-account-live-title" }, room.title || room.roomId)),
+        /* @__PURE__ */ React.createElement("span", { className: "dv-pill" }, /* @__PURE__ */ React.createElement("span", { className: "dv-dot rose" }), c.live)
+      );
+    }))), /* @__PURE__ */ React.createElement("div", { className: "dv-account-section" }, /* @__PURE__ */ React.createElement("div", { className: "dv-account-section-head" }, /* @__PURE__ */ React.createElement("span", null, c.accountFollowingUsers, " \xB7 ", account.followingUsers.length)), account.followingUsers.length === 0 ? /* @__PURE__ */ React.createElement("div", { className: "dv-account-empty" }, c.accountFollowingNoUsers) : /* @__PURE__ */ React.createElement("div", { className: "dv-account-user-list" }, account.followingUsers.slice(0, 100).map((item) => /* @__PURE__ */ React.createElement("span", { key: item.secUid || item.uid, className: "dv-account-user", title: item.nickname || item.uniqueId || item.uid }, item.avatar ? /* @__PURE__ */ React.createElement("img", { className: "dv-account-user-avatar", src: item.avatar, alt: "", referrerPolicy: "no-referrer" }) : /* @__PURE__ */ React.createElement("span", { className: "dv-account-user-avatar dv-account-avatar-fallback" }, (item.nickname || "?").slice(0, 1)), /* @__PURE__ */ React.createElement("span", { className: "dv-account-user-name" }, item.nickname || item.uniqueId || item.uid)))))) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("p", { className: "dv-account-intro" }, c.accountIntro), /* @__PURE__ */ React.createElement("p", { className: "dv-account-risk" }, /* @__PURE__ */ React.createElement(Icon, { name: "think", size: 14 }), c.accountRisk), account.status === "loading" ? /* @__PURE__ */ React.createElement("div", { className: "dv-account-empty" }, /* @__PURE__ */ React.createElement("span", { className: "dv-spinner" }), " ", c.accountChecking) : !qr ? /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        className: "dv-btn primary dv-account-login",
+        onClick: () => void store.startQrLogin()
+      },
+      /* @__PURE__ */ React.createElement(Icon, { name: "qrcode", size: 16 }),
+      c.accountLogin
+    ) : /* @__PURE__ */ React.createElement("div", { className: "dv-account-qr-wrap" }, qr.dataUrl ? /* @__PURE__ */ React.createElement("img", { className: "dv-account-qr", src: qr.dataUrl, alt: c.accountLogin }) : /* @__PURE__ */ React.createElement("div", { className: "dv-account-qr-loading" }, /* @__PURE__ */ React.createElement("span", { className: "dv-spinner" })), /* @__PURE__ */ React.createElement("div", { className: "dv-account-qr-label" }, qrLabel), qrError ? /* @__PURE__ */ React.createElement("div", { className: "dv-account-error" }, qrError) : null, qr.state === "mfa" ? /* @__PURE__ */ React.createElement("div", { className: "dv-account-mfa" }, /* @__PURE__ */ React.createElement(
+      "input",
+      {
+        className: "dv-input dv-account-sms-input",
+        value: smsCode,
+        onChange: (event) => setSmsCode(event.target.value.replace(/\D/g, "").slice(0, 8)),
+        placeholder: c.accountSmsPlaceholder,
+        inputMode: "numeric",
+        autoComplete: "one-time-code"
+      }
+    ), /* @__PURE__ */ React.createElement("div", { className: "dv-account-mfa-actions" }, /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        className: "dv-btn subtle",
+        disabled: smsBusy,
+        onClick: sendSms
+      },
+      smsBusy ? /* @__PURE__ */ React.createElement("span", { className: "dv-spinner" }) : c.accountSmsSend
+    ), /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        className: "dv-btn primary",
+        disabled: verifyBusy || !smsCode.trim(),
+        onClick: verifySms
+      },
+      verifyBusy ? /* @__PURE__ */ React.createElement("span", { className: "dv-spinner" }) : c.accountSmsVerify
+    ))) : null, qr.state !== "loading" ? /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        className: "dv-btn subtle",
+        onClick: () => void store.startQrLogin()
+      },
+      /* @__PURE__ */ React.createElement(Icon, { name: "refresh", size: 13 }),
+      c.accountRefreshQr
+    ) : null)))));
   }
   function Topbar({
     store,
@@ -13773,13 +14656,16 @@ body:not([data-ds-dark-theme]) .dv-dm-name { color: #53689e; }
     setRoomMenuOpen,
     roomMenuRef,
     onOpenSettings,
-    onOpenDiscovery
+    onOpenDiscovery,
+    onOpenAccount
   }) {
     const request = state.playback.request;
     const status2 = state.playback.status;
     const surface = state.playback.surface;
     const activeRoom = state.rooms.find((room) => room.roomId === state.activeRoomId) || null;
     const activeFavorite = Boolean(activeRoom && activeRoom.favorite);
+    const owner = state.roomData?.owner || activeRoom?.owner || null;
+    const following = Boolean(owner?.secUid && store.isFollowing(owner.secUid));
     const selectorTitle = state.roomData?.nickname || activeRoom?.nickname || state.roomData?.title || activeRoom?.title || (state.activeRoomId ? `${c.roomIdFallback} ${state.activeRoomId}` : c.pickRoom);
     let pill = null;
     if (request) {
@@ -13835,6 +14721,21 @@ body:not([data-ds-dark-theme]) .dv-dm-name { color: #53689e; }
         onClick: () => store.toggleFavorite(state.activeRoomId)
       },
       /* @__PURE__ */ React.createElement(Icon, { name: activeFavorite ? "starFilled" : "star", size: 16 })
+    ) : null, state.activeRoomId && owner?.secUid ? /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        className: `dv-icon-box dv-follow-btn${following ? " is-following" : ""}`,
+        "aria-label": following ? c.followRemove : c.followAdd,
+        title: following ? c.followRemove : c.followAdd,
+        "aria-pressed": following,
+        disabled: state.account.followBusy,
+        onClick: () => {
+          if (!state.account.user) onOpenAccount();
+          else void store.toggleFollow(state.activeRoomId);
+        }
+      },
+      state.account.followBusy ? /* @__PURE__ */ React.createElement("span", { className: "dv-spinner" }) : /* @__PURE__ */ React.createElement(Icon, { name: following ? "check" : "plus", size: 16 })
     ) : null, /* @__PURE__ */ React.createElement(
       "button",
       {
@@ -13856,6 +14757,17 @@ body:not([data-ds-dark-theme]) .dv-dm-name { color: #53689e; }
       },
       /* @__PURE__ */ React.createElement(Icon, { name: "sidebarRight", size: 16 })
     ) : null, /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        className: `dv-icon-box dv-account-btn${state.account.user ? " is-logged-in" : ""}`,
+        "aria-label": c.accountAria,
+        title: state.account.user ? `${c.accountTitle} \xB7 ${state.account.user.nickname || ""}` : c.accountTitle,
+        onClick: onOpenAccount
+      },
+      state.account.user?.avatar ? /* @__PURE__ */ React.createElement("img", { className: "dv-account-thumb", src: state.account.user.avatar, alt: "", referrerPolicy: "no-referrer" }) : /* @__PURE__ */ React.createElement(Icon, { name: "user", size: 16 }),
+      state.account.user ? /* @__PURE__ */ React.createElement("span", { className: "dv-account-online" }) : null
+    ), /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",
@@ -13914,6 +14826,7 @@ body:not([data-ds-dark-theme]) .dv-dm-name { color: #53689e; }
     const [roomMenuOpen, setRoomMenuOpen] = useState(false);
     const [settingsOpen, setSettingsOpen] = useState(false);
     const [discoveryOpen, setDiscoveryOpen] = useState(false);
+    const [accountOpen, setAccountOpen] = useState(false);
     const roomMenuRef = useRef(null);
     const inputRef = useRef(null);
     const transcriptRef = useRef(null);
@@ -13921,6 +14834,7 @@ body:not([data-ds-dark-theme]) .dv-dm-name { color: #53689e; }
     const lastAnalysisStartRef = useRef(0);
     useEffect(() => {
       store.setWorkspaceMounted(true);
+      store.initAccount();
       return () => store.setWorkspaceMounted(false);
     }, [store]);
     useEffect(() => {
@@ -13939,10 +14853,11 @@ body:not([data-ds-dark-theme]) .dv-dm-name { color: #53689e; }
       stickToBottomRef.current = scroll.scrollHeight - scroll.scrollTop - scroll.clientHeight < 64;
     };
     useEffect(() => {
-      if (!roomMenuOpen && !settingsOpen && !discoveryOpen) return void 0;
+      if (!roomMenuOpen && !settingsOpen && !discoveryOpen && !accountOpen) return void 0;
       const onKeyDown = (event) => {
         if (event.key !== "Escape") return;
-        if (discoveryOpen) setDiscoveryOpen(false);
+        if (accountOpen) closeAccount();
+        else if (discoveryOpen) setDiscoveryOpen(false);
         else if (settingsOpen) setSettingsOpen(false);
         else setRoomMenuOpen(false);
       };
@@ -13957,7 +14872,7 @@ body:not([data-ds-dark-theme]) .dv-dm-name { color: #53689e; }
         document.removeEventListener("keydown", onKeyDown);
         document.removeEventListener("pointerdown", onPointerDown, true);
       };
-    }, [roomMenuOpen, settingsOpen, discoveryOpen]);
+    }, [roomMenuOpen, settingsOpen, discoveryOpen, accountOpen]);
     const request = state.playback.request;
     const playback = state.playback;
     const surface = playback.surface;
@@ -13975,15 +14890,27 @@ body:not([data-ds-dark-theme]) .dv-dm-name { color: #53689e; }
     const openSettings = () => {
       setRoomMenuOpen(false);
       setDiscoveryOpen(false);
+      setAccountOpen(false);
       setSettingsOpen(true);
     };
     const closeSettings = () => setSettingsOpen(false);
     const openDiscovery = () => {
       setRoomMenuOpen(false);
       setSettingsOpen(false);
+      setAccountOpen(false);
       setDiscoveryOpen(true);
     };
     const closeDiscovery = () => setDiscoveryOpen(false);
+    const openAccount = () => {
+      setRoomMenuOpen(false);
+      setSettingsOpen(false);
+      setDiscoveryOpen(false);
+      setAccountOpen(true);
+    };
+    const closeAccount = () => {
+      store.cancelQrLogin();
+      setAccountOpen(false);
+    };
     const runningLabel = playback.status === "loading" ? p.runningConnecting : surface === "audio" ? p.runningListening : p.runningWatching;
     const stageDot = !request ? "" : playback.status === "playing" || playback.status === "buffering" ? "rose" : playback.status === "loading" ? "blue" : "";
     return /* @__PURE__ */ React.createElement("div", { className: "dv-root", style: { "--dv-stage-w": `${stageWidth}px` } }, /* @__PURE__ */ React.createElement(PluginStyles, null), /* @__PURE__ */ React.createElement(
@@ -13997,7 +14924,8 @@ body:not([data-ds-dark-theme]) .dv-dm-name { color: #53689e; }
         setRoomMenuOpen,
         roomMenuRef,
         onOpenSettings: openSettings,
-        onOpenDiscovery: openDiscovery
+        onOpenDiscovery: openDiscovery,
+        onOpenAccount: openAccount
       }
     ), showEmpty ? /* @__PURE__ */ React.createElement("div", { className: "dv-empty" }, /* @__PURE__ */ React.createElement("div", { className: "dv-empty-inner" }, /* @__PURE__ */ React.createElement("div", { className: "dv-hero-mark" }, /* @__PURE__ */ React.createElement(Icon, { name: "live", size: 31 })), /* @__PURE__ */ React.createElement("h1", { className: "dv-hero-title" }, c.emptyTitle), /* @__PURE__ */ React.createElement("p", { className: "dv-hero-sub" }, c.emptySub1, /* @__PURE__ */ React.createElement("br", null), c.emptySub2), /* @__PURE__ */ React.createElement("div", { className: "dv-hero-composer" }, /* @__PURE__ */ React.createElement(
       ComposerForm,
@@ -14087,7 +15015,7 @@ body:not([data-ds-dark-theme]) .dv-dm-name { color: #53689e; }
         onClick: closeDiscovery
       },
       /* @__PURE__ */ React.createElement(Icon, { name: "close", size: 17 })
-    )), /* @__PURE__ */ React.createElement("div", { className: "dv-sheet-scroll" }, /* @__PURE__ */ React.createElement(DiscoveryPanel, { store, state, c, onPicked: closeDiscovery })))) : null);
+    )), /* @__PURE__ */ React.createElement("div", { className: "dv-sheet-scroll" }, /* @__PURE__ */ React.createElement(DiscoveryPanel, { store, state, c, onPicked: closeDiscovery })))) : null, accountOpen ? /* @__PURE__ */ React.createElement(AccountModal, { store, state, c, onClose: closeAccount }) : null);
   }
 
   // src/client/player.jsx
@@ -51951,13 +52879,13 @@ Schedule: ${scheduleItems.map((seg) => segmentToString(seg))} pos: ${this.timeli
 
   // src/client/sidebar.jsx
   function SidebarFavorites({ store, state, c, horizontal }) {
-    const favorites = state.rooms.filter((room) => room.favorite);
+    const favorites = favoriteItems(state);
     if (favorites.length === 0) {
       return /* @__PURE__ */ React.createElement("div", { className: "dv-sb-no-fav" }, c.sidebarNoFavorites);
     }
     if (horizontal) {
       return /* @__PURE__ */ React.createElement("div", { className: "dv-sb-fav-strip", "aria-label": c.sidebarFavorites }, favorites.map((room) => {
-        const info = roomStatusInfo(room.roomId, state, c);
+        const info = roomStatusInfo(room.roomId, state, c, room.followed ? { online: true } : null);
         const name = room.nickname || room.title || `${c.roomIdFallback} ${room.roomId}`;
         const active = room.roomId === state.activeRoomId;
         const aria = formatTemplate(c.favoriteStatusAria, { name, status: info.label });
@@ -51969,7 +52897,7 @@ Schedule: ${scheduleItems.map((seg) => segmentToString(seg))} pos: ${this.timeli
             className: `dv-sb-fav-chip${active ? " is-active" : ""}`,
             title: aria,
             "aria-label": aria,
-            onClick: () => store.openRoom(room.roomId)
+            onClick: () => store.openRoom(room.roomId, room)
           },
           /* @__PURE__ */ React.createElement("span", { className: `dv-fav-dot${info.online ? " is-live" : info.known ? " is-off" : " is-checking"}` }),
           /* @__PURE__ */ React.createElement("span", null, name)
@@ -51977,7 +52905,7 @@ Schedule: ${scheduleItems.map((seg) => segmentToString(seg))} pos: ${this.timeli
       }));
     }
     return /* @__PURE__ */ React.createElement("div", { className: "dv-sb-fav-list" }, favorites.map((room) => {
-      const info = roomStatusInfo(room.roomId, state, c);
+      const info = roomStatusInfo(room.roomId, state, c, room.followed ? { online: true } : null);
       const name = room.nickname || room.title || `${c.roomIdFallback} ${room.roomId}`;
       const active = room.roomId === state.activeRoomId;
       const aria = formatTemplate(c.favoriteStatusAria, { name, status: info.label });
@@ -51989,7 +52917,7 @@ Schedule: ${scheduleItems.map((seg) => segmentToString(seg))} pos: ${this.timeli
           className: `dv-sb-fav-btn${active ? " is-active" : ""}`,
           title: aria,
           "aria-label": aria,
-          onClick: () => store.openRoom(room.roomId)
+          onClick: () => store.openRoom(room.roomId, room)
         },
         /* @__PURE__ */ React.createElement("span", { className: `dv-fav-dot${info.online ? " is-live" : info.known ? " is-off" : " is-checking"}` }),
         /* @__PURE__ */ React.createElement("span", { className: "dv-sb-fav-main" }, /* @__PURE__ */ React.createElement("span", { className: "dv-sb-fav-name" }, name), /* @__PURE__ */ React.createElement("span", { className: "dv-sb-fav-id" }, room.roomId)),
@@ -52145,6 +53073,7 @@ Schedule: ${scheduleItems.map((seg) => segmentToString(seg))} pos: ${this.timeli
       const inject = ["slots", "locale"];
       function apply(ctx) {
         const store = createStore();
+        store.initAccount();
         const softGet = (name) => {
           try {
             const value = ctx.get?.(name);

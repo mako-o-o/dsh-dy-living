@@ -186,4 +186,234 @@ await test('returning to the workspace clears the room view but keeps favorites'
   store.dispose();
 });
 
+const realFetch = globalThis.fetch;
+
+function mockApi(routes) {
+  globalThis.fetch = async (url, options = {}) => {
+    const pathname = String(url).replace(/^.*\/dsh-dy-living/, '');
+    let body = null;
+    try {
+      body = options.body ? JSON.parse(options.body) : null;
+    } catch {
+      body = null;
+    }
+    const handler = routes[pathname];
+    if (!handler) throw new Error(`unexpected fetch: ${url}`);
+    const data = typeof handler === 'function' ? await handler(body, url, options) : handler;
+    return {
+      ok: true,
+      status: 200,
+      json: async () => data,
+    };
+  };
+  return () => {
+    globalThis.fetch = realFetch;
+  };
+}
+
+const loggedInUser = { uid: 'u1', secUid: 'me', nickname: '我', avatar: '' };
+
+await test('account init reports a logged-out session without loading follows', async () => {
+  globalThis.localStorage = makeStorage(emptyRooms);
+  let followingCalls = 0;
+  const restore = mockApi({
+    '/account/status': { ok: true, loggedIn: false, user: null },
+    '/account/following': () => {
+      followingCalls += 1;
+      return { ok: true, users: [], liveRooms: [], fetchedAt: 1 };
+    },
+  });
+  const store = createStore();
+  try {
+    await store.initAccount();
+    assert.equal(store.getState().account.status, 'loggedOut');
+    assert.equal(store.getState().account.user, null);
+    assert.equal(followingCalls, 0);
+  } finally {
+    store.dispose();
+    restore();
+  }
+});
+
+await test('account init loads followed users and live rooms when logged in', async () => {
+  globalThis.localStorage = makeStorage(emptyRooms);
+  const restore = mockApi({
+    '/account/status': { ok: true, loggedIn: true, user: loggedInUser },
+    '/account/following': {
+      ok: true,
+      users: [{ uid: 'a1', secUid: 'anchor', nickname: '主播甲', uniqueId: 'anchor-a' }],
+      liveRooms: [{ roomId: room.roomId, title: room.title, nickname: '主播甲', live: true }],
+      fetchedAt: 42,
+    },
+  });
+  const store = createStore();
+  try {
+    await store.initAccount();
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    const account = store.getState().account;
+    assert.equal(account.status, 'loggedIn');
+    assert.equal(account.user.secUid, 'me');
+    assert.equal(account.followingUsers.length, 1);
+    assert.equal(account.followingUsers[0].nickname, '主播甲');
+    assert.equal(account.followingLive.length, 1);
+    assert.equal(account.followingLive[0].roomId, room.roomId);
+    assert.equal(account.followingLoadedAt, 42);
+  } finally {
+    store.dispose();
+    restore();
+  }
+});
+
+await test('QR login polls to confirmation and switches to logged in', async () => {
+  globalThis.localStorage = makeStorage(emptyRooms);
+  let checks = 0;
+  const restore = mockApi({
+    '/account/qr': {
+      ok: true,
+      token: 'qr-token',
+      qrDataUrl: 'data:image/png;base64,AAAA',
+      expireSeconds: 120,
+    },
+    '/account/qr/check': () => {
+      checks += 1;
+      return checks === 1
+        ? { ok: true, state: 'scanned' }
+        : { ok: true, state: 'confirmed', user: loggedInUser };
+    },
+    '/account/following': { ok: true, users: [], liveRooms: [], fetchedAt: 7 },
+  });
+  const store = createStore();
+  try {
+    await store.startQrLogin();
+    assert.equal(store.getState().account.qr.token, 'qr-token');
+    assert.equal(store.getState().account.qr.state, 'waiting');
+    await store.pollQr('qr-token');
+    assert.equal(store.getState().account.qr.state, 'scanned');
+    await store.pollQr('qr-token');
+    const account = store.getState().account;
+    assert.equal(account.status, 'loggedIn');
+    assert.equal(account.user.secUid, 'me');
+    assert.equal(account.qr.state, 'confirmed');
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    assert.equal(store.getState().account.followingLoadedAt, 7);
+  } finally {
+    store.dispose();
+    restore();
+  }
+});
+
+await test('AI suggestion fills the reply draft without sending, then manual send clears it', async () => {
+  globalThis.localStorage = makeStorage(emptyRooms);
+  let replyBody = null;
+  const restore = mockApi({
+    '/account/status': { ok: true, loggedIn: true, user: loggedInUser },
+    '/account/following': { ok: true, users: [], liveRooms: [], fetchedAt: 1 },
+    '/reply/suggest': { ok: true, text: '谢谢支持' },
+    '/account/reply': (body) => {
+      replyBody = body;
+      return { ok: true };
+    },
+  });
+  const store = createStore();
+  try {
+    await store.initAccount();
+    const ok = await store.suggestReply({
+      id: 'm1',
+      content: '讲得真好',
+      user: { name: '观众甲' },
+    });
+    assert.equal(ok, true);
+    let reply = store.getState().reply;
+    assert.equal(reply.draft, '@观众甲 谢谢支持');
+    assert.equal(reply.targetId, 'm1');
+    assert.equal(reply.busyId, '');
+    assert.equal(reply.sending, false);
+    assert.equal(replyBody, null);
+
+    const sent = await store.sendReply(room.roomId);
+    assert.equal(sent.ok, true);
+    reply = store.getState().reply;
+    assert.equal(reply.draft, '');
+    assert.equal(reply.sending, false);
+    assert.equal(reply.notice, '回复已发送');
+    assert.deepEqual(replyBody, { roomId: room.roomId, content: '@观众甲 谢谢支持' });
+  } finally {
+    store.dispose();
+    restore();
+  }
+});
+
+await test('reply send refuses to post without a login', async () => {
+  globalThis.localStorage = makeStorage(emptyRooms);
+  let calls = 0;
+  const restore = mockApi({
+    '/account/reply': () => {
+      calls += 1;
+      return { ok: true };
+    },
+  });
+  const store = createStore();
+  try {
+    store.setReplyDraft('你好');
+    const result = await store.sendReply(room.roomId);
+    assert.equal(result.ok, false);
+    assert.equal(result.code, 'NOT_LOGGED_IN');
+    assert.equal(calls, 0);
+    assert.match(store.getState().reply.error, /登录/);
+  } finally {
+    store.dispose();
+    restore();
+  }
+});
+
+await test('follow toggles update followed users and live rooms locally', async () => {
+  const withOwner = JSON.stringify({
+    version: 1,
+    prefs,
+    rooms: [{
+      ...room,
+      favorite: true,
+      owner: { uid: 'a1', secUid: 'anchor', nickname: '主播甲', avatar: '' },
+    }],
+  });
+  globalThis.localStorage = makeStorage(withOwner);
+  const actions = [];
+  const restore = mockApi({
+    '/account/status': { ok: true, loggedIn: true, user: loggedInUser },
+    '/account/following': { ok: true, users: [], liveRooms: [], fetchedAt: 1 },
+    '/account/follow': (body) => {
+      actions.push(body);
+      return {
+        ok: true,
+        following: body.action !== 'unfollow',
+        user: { secUid: body.secUid, uid: body.uid },
+      };
+    },
+  });
+  const store = createStore();
+  try {
+    await store.initAccount();
+    await store.toggleFollow(room.roomId);
+    let account = store.getState().account;
+    assert.equal(account.followingUsers.length, 1);
+    assert.equal(account.followingUsers[0].secUid, 'anchor');
+    assert.equal(account.followingLive.length, 1);
+    assert.equal(account.followingLive[0].roomId, room.roomId);
+    assert.equal(store.isFollowing('anchor'), true);
+    assert.equal(actions[0].action, 'follow');
+    assert.equal(actions[0].secUid, 'anchor');
+    assert.equal(actions[0].uid, 'a1');
+
+    await store.toggleFollow(room.roomId);
+    account = store.getState().account;
+    assert.equal(account.followingUsers.length, 0);
+    assert.equal(account.followingLive.length, 0);
+    assert.equal(store.isFollowing('anchor'), false);
+    assert.equal(actions[1].action, 'unfollow');
+  } finally {
+    store.dispose();
+    restore();
+  }
+});
+
 console.log(`\n${passed} store tests passed`);

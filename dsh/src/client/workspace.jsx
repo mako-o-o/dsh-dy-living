@@ -412,9 +412,13 @@ export function DanmakuPanel({ store, state, c, compact = false }) {
   const feedRef = useRef(null);
   const menuRef = useRef(null);
   const noticeTimerRef = useRef(null);
+  const replyInputRef = useRef(null);
+  const lastReplyFocusRef = useRef(0);
   const [exportOpen, setExportOpen] = useState(false);
   const [notice, setNotice] = useState(null);
+  const [mentionOpen, setMentionOpen] = useState(false);
   const dm = state.danmaku;
+  const reply = state.reply;
   const status = dm.status;
   const paused = dm.paused;
   const following = state.prefs.followLatest;
@@ -435,6 +439,12 @@ export function DanmakuPanel({ store, state, c, compact = false }) {
   ));
   const exportMessages = dm.messages.filter((message) => message.type === 'chat');
   const analyzing = state.analysis?.status === 'running';
+  const mentionNames = [];
+  for (let i = chatItems.length - 1; i >= 0; i -= 1) {
+    const name = String(chatItems[i].user?.name || '').trim();
+    if (name && !mentionNames.includes(name)) mentionNames.push(name);
+    if (mentionNames.length >= 8) break;
+  }
 
   useEffect(() => {
     if (!following || paused) return;
@@ -442,6 +452,12 @@ export function DanmakuPanel({ store, state, c, compact = false }) {
     if (!feed) return;
     feed.scrollTop = feed.scrollHeight;
   }, [visible.length, dm.total, following, paused, status]);
+
+  useEffect(() => {
+    if (!reply.focusAt || reply.focusAt === lastReplyFocusRef.current) return;
+    lastReplyFocusRef.current = reply.focusAt;
+    replyInputRef.current?.focus();
+  }, [reply.focusAt]);
 
   useEffect(() => () => {
     if (noticeTimerRef.current) clearTimeout(noticeTimerRef.current);
@@ -666,6 +682,18 @@ export function DanmakuPanel({ store, state, c, compact = false }) {
                 {' '}
                 <span className="dv-dm-text">{message.content || ''}</span>
               </div>
+              <button
+                type="button"
+                className={`dv-dm-ai${reply.busyId === message.id ? ' is-busy' : ''}`}
+                aria-label={reply.busyId === message.id ? c.replyAiRunning : c.replyAi}
+                title={reply.busyId === message.id ? c.replyAiRunning : c.replyAi}
+                disabled={Boolean(reply.busyId)}
+                onClick={() => void store.suggestReply(message)}
+              >
+                {reply.busyId === message.id
+                  ? <span className="dv-spinner" />
+                  : <Icon name="sparkles" size={12} />}
+              </button>
             </div>
           );
         })}
@@ -679,12 +707,337 @@ export function DanmakuPanel({ store, state, c, compact = false }) {
           </button>
         ) : null}
       </div>
+      <div className="dv-reply-bar">
+        {reply.error || reply.notice ? (
+          <div className={`dv-reply-msg${reply.error ? ' is-error' : ''}`} role="status">
+            {reply.error || reply.notice}
+          </div>
+        ) : null}
+        {mentionOpen ? (
+          <div className="dv-reply-mentions" role="menu" aria-label={c.replyMentionTitle}>
+            {mentionNames.length === 0 ? (
+              <span className="dv-reply-mention-empty">{c.replyMentionEmpty}</span>
+            ) : mentionNames.map((name) => (
+              <button
+                key={name}
+                type="button"
+                role="menuitem"
+                className="dv-reply-mention"
+                onClick={() => {
+                  store.appendReplyMention(name);
+                  setMentionOpen(false);
+                }}
+              >
+                @{name}
+              </button>
+            ))}
+          </div>
+        ) : null}
+        <div className="dv-reply-row">
+          <button
+            type="button"
+            className={`dv-reply-at${mentionOpen ? ' is-open' : ''}`}
+            aria-label={c.replyMentionAria}
+            title={c.replyMentionAria}
+            aria-haspopup="menu"
+            aria-expanded={mentionOpen}
+            onClick={() => setMentionOpen((open) => !open)}
+          >
+            <Icon name="at" size={14} />
+          </button>
+          <input
+            ref={replyInputRef}
+            className="dv-reply-input"
+            value={reply.draft}
+            onChange={(event) => store.setReplyDraft(event.target.value)}
+            placeholder={state.account.user ? c.replyPlaceholder : c.replyNeedLogin}
+            aria-label={c.replyInputAria}
+            autoComplete="off"
+            enterKeyHint="send"
+            onKeyDown={(event) => {
+              if (event.key === 'Enter' && !event.nativeEvent?.isComposing) {
+                event.preventDefault();
+                if (!reply.sending) void store.sendReply();
+              }
+            }}
+          />
+          <button
+            type="button"
+            className="dv-reply-send"
+            aria-label={c.replySend}
+            title={c.replySend}
+            disabled={reply.sending || !reply.draft.trim()}
+            onClick={() => void store.sendReply()}
+          >
+            {reply.sending ? <span className="dv-spinner" /> : <Icon name="arrowUp" size={14} />}
+          </button>
+        </div>
+      </div>
       {notice ? <div className="dv-dm-notice" role="status">{notice}</div> : null}
       <div className="dv-dm-footer">
         <span>{footerLeft}</span>
         <span>{footerRight}</span>
       </div>
     </section>
+  );
+}
+
+function AccountModal({ store, state, c, onClose }) {
+  const { useEffect, useState } = React;
+  const account = state.account;
+  const qr = account.qr;
+  const user = account.user;
+  const loggedIn = account.status === 'loggedIn' && Boolean(user);
+  const [smsCode, setSmsCode] = useState('');
+  const [smsBusy, setSmsBusy] = useState(false);
+  const [verifyBusy, setVerifyBusy] = useState(false);
+  const [logoutBusy, setLogoutBusy] = useState(false);
+
+  useEffect(() => {
+    if (qr?.state !== 'mfa') setSmsCode('');
+  }, [qr?.state]);
+
+  const sendSms = async () => {
+    if (smsBusy) return;
+    setSmsBusy(true);
+    try {
+      await store.sendQrSms();
+    } finally {
+      setSmsBusy(false);
+    }
+  };
+
+  const verifySms = async () => {
+    if (verifyBusy || !smsCode.trim()) return;
+    setVerifyBusy(true);
+    try {
+      await store.verifyQrSms(smsCode.trim());
+    } finally {
+      setVerifyBusy(false);
+    }
+  };
+
+  const logout = async () => {
+    if (logoutBusy) return;
+    setLogoutBusy(true);
+    try {
+      await store.logoutAccount();
+    } finally {
+      setLogoutBusy(false);
+    }
+  };
+
+  let qrLabel = '';
+  if (qr) {
+    if (qr.state === 'loading') qrLabel = c.accountQrLoading;
+    else if (qr.state === 'waiting' || qr.state === 'new') qrLabel = c.accountQrWaiting;
+    else if (qr.state === 'scanned') qrLabel = c.accountQrScanned;
+    else if (qr.state === 'confirmed') qrLabel = c.accountQrConfirmed;
+    else if (qr.state === 'expired') qrLabel = c.accountQrExpired;
+    else if (qr.state === 'mfa') qrLabel = c.accountQrMfa;
+    else qrLabel = c.accountQrError;
+  }
+  const qrError = qr?.error || (qr?.state === 'error' ? c.accountQrError : '');
+
+  return (
+    <div className="dv-sheet-layer">
+      <div className="dv-sheet-scrim" onClick={onClose} />
+      <div className="dv-sheet-modal dv-account-modal" role="dialog" aria-modal="true" aria-label={c.accountTitle}>
+        <div className="dv-sheet-head">
+          <span className="dv-sheet-title">{c.accountTitle}</span>
+          <button
+            type="button"
+            className="dv-sheet-close"
+            aria-label={c.close}
+            title={c.close}
+            onClick={onClose}
+          >
+            <Icon name="close" size={17} />
+          </button>
+        </div>
+        <div className="dv-sheet-scroll">
+          {account.error ? <div className="dv-account-error">{account.error}</div> : null}
+          {loggedIn ? (
+            <>
+              <div className="dv-account-profile">
+                {user.avatar ? (
+                  <img className="dv-account-avatar" src={user.avatar} alt="" referrerPolicy="no-referrer" />
+                ) : (
+                  <span className="dv-account-avatar dv-account-avatar-fallback"><Icon name="user" size={20} /></span>
+                )}
+                <div className="dv-account-profile-main">
+                  <div className="dv-account-name">{user.nickname || c.accountLoggedIn}</div>
+                  <div className="dv-account-uid">{c.accountUserId} {user.uid}</div>
+                </div>
+                <button
+                  type="button"
+                  className="dv-btn subtle"
+                  disabled={logoutBusy}
+                  onClick={logout}
+                >
+                  {logoutBusy ? <span className="dv-spinner" /> : c.accountLogout}
+                </button>
+              </div>
+
+              <div className="dv-account-section">
+                <div className="dv-account-section-head">
+                  <span>{c.accountFollowingLive}</span>
+                  <button
+                    type="button"
+                    className="dv-account-refresh"
+                    disabled={account.followingStatus === 'loading'}
+                    onClick={() => void store.refreshFollowing()}
+                  >
+                    {account.followingStatus === 'loading'
+                      ? <span className="dv-spinner" />
+                      : <Icon name="refresh" size={13} />}
+                    {c.accountFollowingRefresh}
+                  </button>
+                </div>
+                {account.followingError ? <div className="dv-account-error">{account.followingError}</div> : null}
+                {account.followingStatus === 'loading' && account.followingLive.length === 0 ? (
+                  <div className="dv-account-empty">{c.accountFollowingLoading}</div>
+                ) : account.followingLive.length === 0 ? (
+                  <div className="dv-account-empty">{c.accountFollowingEmpty}</div>
+                ) : (
+                  <div className="dv-account-live-list">
+                    {account.followingLive.map((room) => {
+                      const meta = {
+                        roomId: room.roomId,
+                        title: room.title || '',
+                        nickname: room.nickname || '',
+                        owner: {
+                          uid: room.uid || '',
+                          secUid: room.secUid || '',
+                          nickname: room.nickname || '',
+                          avatar: room.avatar || '',
+                        },
+                      };
+                      return (
+                        <button
+                          key={room.roomId}
+                          type="button"
+                          className="dv-account-live"
+                          title={`${c.accountFollowingOpen} · ${room.title || room.roomId}`}
+                          onClick={() => {
+                            store.openRoom(room.roomId, meta);
+                            onClose();
+                          }}
+                        >
+                          {room.avatar ? (
+                            <img className="dv-account-live-avatar" src={room.avatar} alt="" referrerPolicy="no-referrer" />
+                          ) : (
+                            <span className="dv-account-live-avatar dv-account-avatar-fallback">
+                              {(room.nickname || room.title || '?').slice(0, 1)}
+                            </span>
+                          )}
+                          <span className="dv-account-live-main">
+                            <span className="dv-account-live-name">{room.nickname || room.title || `${c.roomIdFallback} ${room.roomId}`}</span>
+                            <span className="dv-account-live-title">{room.title || room.roomId}</span>
+                          </span>
+                          <span className="dv-pill"><span className="dv-dot rose" />{c.live}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              <div className="dv-account-section">
+                <div className="dv-account-section-head">
+                  <span>{c.accountFollowingUsers} · {account.followingUsers.length}</span>
+                </div>
+                {account.followingUsers.length === 0 ? (
+                  <div className="dv-account-empty">{c.accountFollowingNoUsers}</div>
+                ) : (
+                  <div className="dv-account-user-list">
+                    {account.followingUsers.slice(0, 100).map((item) => (
+                      <span key={item.secUid || item.uid} className="dv-account-user" title={item.nickname || item.uniqueId || item.uid}>
+                        {item.avatar ? (
+                          <img className="dv-account-user-avatar" src={item.avatar} alt="" referrerPolicy="no-referrer" />
+                        ) : (
+                          <span className="dv-account-user-avatar dv-account-avatar-fallback">
+                            {(item.nickname || '?').slice(0, 1)}
+                          </span>
+                        )}
+                        <span className="dv-account-user-name">{item.nickname || item.uniqueId || item.uid}</span>
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </>
+          ) : (
+            <>
+              <p className="dv-account-intro">{c.accountIntro}</p>
+              <p className="dv-account-risk"><Icon name="think" size={14} />{c.accountRisk}</p>
+              {account.status === 'loading' ? (
+                <div className="dv-account-empty"><span className="dv-spinner" /> {c.accountChecking}</div>
+              ) : !qr ? (
+                <button
+                  type="button"
+                  className="dv-btn primary dv-account-login"
+                  onClick={() => void store.startQrLogin()}
+                >
+                  <Icon name="qrcode" size={16} />
+                  {c.accountLogin}
+                </button>
+              ) : (
+                <div className="dv-account-qr-wrap">
+                  {qr.dataUrl ? (
+                    <img className="dv-account-qr" src={qr.dataUrl} alt={c.accountLogin} />
+                  ) : (
+                    <div className="dv-account-qr-loading"><span className="dv-spinner" /></div>
+                  )}
+                  <div className="dv-account-qr-label">{qrLabel}</div>
+                  {qrError ? <div className="dv-account-error">{qrError}</div> : null}
+                  {qr.state === 'mfa' ? (
+                    <div className="dv-account-mfa">
+                      <input
+                        className="dv-input dv-account-sms-input"
+                        value={smsCode}
+                        onChange={(event) => setSmsCode(event.target.value.replace(/\D/g, '').slice(0, 8))}
+                        placeholder={c.accountSmsPlaceholder}
+                        inputMode="numeric"
+                        autoComplete="one-time-code"
+                      />
+                      <div className="dv-account-mfa-actions">
+                        <button
+                          type="button"
+                          className="dv-btn subtle"
+                          disabled={smsBusy}
+                          onClick={sendSms}
+                        >
+                          {smsBusy ? <span className="dv-spinner" /> : c.accountSmsSend}
+                        </button>
+                        <button
+                          type="button"
+                          className="dv-btn primary"
+                          disabled={verifyBusy || !smsCode.trim()}
+                          onClick={verifySms}
+                        >
+                          {verifyBusy ? <span className="dv-spinner" /> : c.accountSmsVerify}
+                        </button>
+                      </div>
+                    </div>
+                  ) : null}
+                  {qr.state !== 'loading' ? (
+                    <button
+                      type="button"
+                      className="dv-btn subtle"
+                      onClick={() => void store.startQrLogin()}
+                    >
+                      <Icon name="refresh" size={13} />
+                      {c.accountRefreshQr}
+                    </button>
+                  ) : null}
+                </div>
+              )}
+            </>
+          )}
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -698,12 +1051,15 @@ function Topbar({
   roomMenuRef,
   onOpenSettings,
   onOpenDiscovery,
+  onOpenAccount,
 }) {
   const request = state.playback.request;
   const status = state.playback.status;
   const surface = state.playback.surface;
   const activeRoom = state.rooms.find((room) => room.roomId === state.activeRoomId) || null;
   const activeFavorite = Boolean(activeRoom && activeRoom.favorite);
+  const owner = state.roomData?.owner || activeRoom?.owner || null;
+  const following = Boolean(owner?.secUid && store.isFollowing(owner.secUid));
   const selectorTitle = state.roomData?.nickname
     || activeRoom?.nickname
     || state.roomData?.title
@@ -778,6 +1134,24 @@ function Topbar({
             <Icon name={activeFavorite ? 'starFilled' : 'star'} size={16} />
           </button>
         ) : null}
+        {state.activeRoomId && owner?.secUid ? (
+          <button
+            type="button"
+            className={`dv-icon-box dv-follow-btn${following ? ' is-following' : ''}`}
+            aria-label={following ? c.followRemove : c.followAdd}
+            title={following ? c.followRemove : c.followAdd}
+            aria-pressed={following}
+            disabled={state.account.followBusy}
+            onClick={() => {
+              if (!state.account.user) onOpenAccount();
+              else void store.toggleFollow(state.activeRoomId);
+            }}
+          >
+            {state.account.followBusy
+              ? <span className="dv-spinner" />
+              : <Icon name={following ? 'check' : 'plus'} size={16} />}
+          </button>
+        ) : null}
         <button
           type="button"
           className="dv-icon-box"
@@ -798,6 +1172,18 @@ function Topbar({
             <Icon name="sidebarRight" size={16} />
           </button>
         ) : null}
+        <button
+          type="button"
+          className={`dv-icon-box dv-account-btn${state.account.user ? ' is-logged-in' : ''}`}
+          aria-label={c.accountAria}
+          title={state.account.user ? `${c.accountTitle} · ${state.account.user.nickname || ''}` : c.accountTitle}
+          onClick={onOpenAccount}
+        >
+          {state.account.user?.avatar
+            ? <img className="dv-account-thumb" src={state.account.user.avatar} alt="" referrerPolicy="no-referrer" />
+            : <Icon name="user" size={16} />}
+          {state.account.user ? <span className="dv-account-online" /> : null}
+        </button>
         <button
           type="button"
           className="dv-icon-box"
@@ -866,6 +1252,7 @@ export function DyLivingWorkspace({ store }) {
   const [roomMenuOpen, setRoomMenuOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [discoveryOpen, setDiscoveryOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
   const roomMenuRef = useRef(null);
   const inputRef = useRef(null);
   const transcriptRef = useRef(null);
@@ -874,6 +1261,7 @@ export function DyLivingWorkspace({ store }) {
 
   useEffect(() => {
     store.setWorkspaceMounted(true);
+    store.initAccount();
     return () => store.setWorkspaceMounted(false);
   }, [store]);
 
@@ -895,10 +1283,11 @@ export function DyLivingWorkspace({ store }) {
   };
 
   useEffect(() => {
-    if (!roomMenuOpen && !settingsOpen && !discoveryOpen) return undefined;
+    if (!roomMenuOpen && !settingsOpen && !discoveryOpen && !accountOpen) return undefined;
     const onKeyDown = (event) => {
       if (event.key !== 'Escape') return;
-      if (discoveryOpen) setDiscoveryOpen(false);
+      if (accountOpen) closeAccount();
+      else if (discoveryOpen) setDiscoveryOpen(false);
       else if (settingsOpen) setSettingsOpen(false);
       else setRoomMenuOpen(false);
     };
@@ -913,7 +1302,7 @@ export function DyLivingWorkspace({ store }) {
       document.removeEventListener('keydown', onKeyDown);
       document.removeEventListener('pointerdown', onPointerDown, true);
     };
-  }, [roomMenuOpen, settingsOpen, discoveryOpen]);
+  }, [roomMenuOpen, settingsOpen, discoveryOpen, accountOpen]);
 
   const request = state.playback.request;
   const playback = state.playback;
@@ -934,15 +1323,27 @@ export function DyLivingWorkspace({ store }) {
   const openSettings = () => {
     setRoomMenuOpen(false);
     setDiscoveryOpen(false);
+    setAccountOpen(false);
     setSettingsOpen(true);
   };
   const closeSettings = () => setSettingsOpen(false);
   const openDiscovery = () => {
     setRoomMenuOpen(false);
     setSettingsOpen(false);
+    setAccountOpen(false);
     setDiscoveryOpen(true);
   };
   const closeDiscovery = () => setDiscoveryOpen(false);
+  const openAccount = () => {
+    setRoomMenuOpen(false);
+    setSettingsOpen(false);
+    setDiscoveryOpen(false);
+    setAccountOpen(true);
+  };
+  const closeAccount = () => {
+    store.cancelQrLogin();
+    setAccountOpen(false);
+  };
 
   const runningLabel = playback.status === 'loading'
     ? p.runningConnecting
@@ -962,6 +1363,7 @@ export function DyLivingWorkspace({ store }) {
         roomMenuRef={roomMenuRef}
         onOpenSettings={openSettings}
         onOpenDiscovery={openDiscovery}
+        onOpenAccount={openAccount}
       />
 
       {showEmpty ? (
@@ -1189,6 +1591,10 @@ export function DyLivingWorkspace({ store }) {
             </div>
           </div>
         </div>
+      ) : null}
+
+      {accountOpen ? (
+        <AccountModal store={store} state={state} c={c} onClose={closeAccount} />
       ) : null}
     </div>
   );

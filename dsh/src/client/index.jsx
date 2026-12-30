@@ -46,6 +46,7 @@ window.__ModuleLoader__.load({
 
     function apply(ctx) {
       const store = createStore();
+      store.initAccount();
       const softGet = (name) => {
         try {
           const value = ctx.get?.(name);

@@ -1,7 +1,7 @@
 {
   "name": "dsh-dy-living",
-  "version": "0.2.5",
-  "description": "Play Douyin live streams inside DeepSeek Harness: discovery and search, favorite rooms with live status, a right-sidebar player, live danmaku export, inline default-model danmaku analysis, quality switching and an audio-only floating player.",
+  "version": "0.3.0",
+  "description": "Play Douyin live streams inside DeepSeek Harness: discovery and search, favorite rooms with live status, a right-sidebar player, live danmaku export, inline default-model danmaku analysis, optional Douyin QR login with follows and manual replies, quality switching and an audio-only floating player.",
   "type": "module",
   "main": "host/index.js",
   "icon": "./icon.svg",
@@ -24,7 +24,7 @@
   ],
   "scripts": {
     "build": "node scripts/build.mjs",
-    "test": "node tests/test-host.mjs && node tests/test-analysis.mjs && node tests/test-analyze.mjs && node tests/test-store.mjs"
+    "test": "node tests/test-host.mjs && node tests/test-analysis.mjs && node tests/test-analyze.mjs && node tests/test-store.mjs && node tests/test-account.mjs"
   },
   "engines": {
     "node": ">=22.19.0",
@@ -50,5 +50,8 @@
     "esbuild": "^0.25.0",
     "flv.js": "^1.6.2",
     "hls.js": "^1.6.15"
+  },
+  "dependencies": {
+    "abogus": "^2.1.1"
   }
 }

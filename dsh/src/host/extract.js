@@ -231,6 +231,7 @@ function scanPage(html, roomId) {
   let title = '';
   let nickname = '';
   let status = null;
+  let owner = null;
 
   const titleMatch = /<title[^>]*>([^<]+)<\/title>/i.exec(html);
   if (titleMatch) title = cleanTitle(titleMatch[1]);
@@ -270,8 +271,17 @@ function scanPage(html, roomId) {
   if (nickMatch) nickname = decodeEntities(nickMatch[1]);
   const statusMatch = /"roomInfo":\{[\s\S]{0,2500}?"status":(\d)/.exec(html);
   if (statusMatch) status = Number(statusMatch[1]);
+  const ownerMatch = /"owner":\{[^{}]{0,700}?"id_str":"(\d+)"[^{}]{0,700}?"sec_uid":"([^"]+)"[^{}]{0,700}?"nickname":"([^"]+)"/.exec(html);
+  if (ownerMatch) {
+    owner = {
+      uid: ownerMatch[1],
+      secUid: ownerMatch[2],
+      nickname: decodeEntities(ownerMatch[3]),
+    };
+    if (!nickname) nickname = owner.nickname;
+  }
 
-  return { collector, title, nickname, status, roomId };
+  return { collector, title, nickname, status, owner, roomId };
 }
 
 function scanApiResponse(json) {
@@ -289,6 +299,12 @@ function scanApiResponse(json) {
 
   let title = cleanTitle(roomInfo.title || data.room_info?.title || '');
   let nickname = roomInfo.owner?.nickname || data.anchor?.nickname || data.room_info?.owner?.nickname || '';
+  const rawOwner = roomInfo.owner || data.anchor || data.room_info?.owner || null;
+  const owner = rawOwner ? {
+    uid: String(rawOwner.id_str ?? rawOwner.uid ?? rawOwner.id ?? ''),
+    secUid: String(rawOwner.sec_uid ?? rawOwner.secUid ?? ''),
+    nickname: String(rawOwner.nickname || '').slice(0, 80),
+  } : null;
   let status = roomInfo.status ?? data.room_status ?? data.room_status_str ?? null;
   status = status === null || status === undefined || status === '' ? null : Number(status);
 
@@ -304,7 +320,7 @@ function scanApiResponse(json) {
     const rawStatus = data.room_status ?? data.anchor?.room_status ?? data.room_info?.status;
     if (rawStatus !== undefined && rawStatus !== null && rawStatus !== '') status = Number(rawStatus);
   }
-  return { collector, title, nickname, status };
+  return { collector, title, nickname, status, owner };
 }
 
 function hasStreams(collector) {
@@ -495,6 +511,7 @@ export class DouyinExtractor {
     const collector = api && hasStreams(api.collector) ? api.collector : (page ? page.collector : createCollector());
     const title = (api && api.title) || (page && page.title) || `直播间 ${roomId}`;
     const nickname = (api && api.nickname) || (page && page.nickname) || '';
+    const owner = (api && api.owner) || (page && page.owner) || null;
     let status = api && api.status !== null && api.status !== undefined ? api.status : (page ? page.status : null);
     if (!Number.isFinite(status)) status = null;
 
@@ -539,6 +556,7 @@ export class DouyinExtractor {
       roomId,
       title,
       nickname,
+      owner,
       status,
       qualities,
       preferredProtocol: qualities[0].protocols.flv ? 'flv' : 'hls',

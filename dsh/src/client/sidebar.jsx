@@ -3,10 +3,10 @@ import { Icon } from './icons.jsx';
 import { formatTemplate, getCopy } from './copy.js';
 import { PluginStyles, useStoreState } from './common.jsx';
 import { DanmakuPanel } from './workspace.jsx';
-import { roomStatusInfo } from './discovery.jsx';
+import { favoriteItems, roomStatusInfo } from './discovery.jsx';
 
 function SidebarFavorites({ store, state, c, horizontal }) {
-  const favorites = state.rooms.filter((room) => room.favorite);
+  const favorites = favoriteItems(state);
   if (favorites.length === 0) {
     return <div className="dv-sb-no-fav">{c.sidebarNoFavorites}</div>;
   }
@@ -14,7 +14,7 @@ function SidebarFavorites({ store, state, c, horizontal }) {
     return (
       <div className="dv-sb-fav-strip" aria-label={c.sidebarFavorites}>
         {favorites.map((room) => {
-          const info = roomStatusInfo(room.roomId, state, c);
+          const info = roomStatusInfo(room.roomId, state, c, room.followed ? { online: true } : null);
           const name = room.nickname || room.title || `${c.roomIdFallback} ${room.roomId}`;
           const active = room.roomId === state.activeRoomId;
           const aria = formatTemplate(c.favoriteStatusAria, { name, status: info.label });
@@ -25,7 +25,7 @@ function SidebarFavorites({ store, state, c, horizontal }) {
               className={`dv-sb-fav-chip${active ? ' is-active' : ''}`}
               title={aria}
               aria-label={aria}
-              onClick={() => store.openRoom(room.roomId)}
+              onClick={() => store.openRoom(room.roomId, room)}
             >
               <span className={`dv-fav-dot${info.online ? ' is-live' : (info.known ? ' is-off' : ' is-checking')}`} />
               <span>{name}</span>
@@ -38,7 +38,7 @@ function SidebarFavorites({ store, state, c, horizontal }) {
   return (
     <div className="dv-sb-fav-list">
       {favorites.map((room) => {
-        const info = roomStatusInfo(room.roomId, state, c);
+        const info = roomStatusInfo(room.roomId, state, c, room.followed ? { online: true } : null);
         const name = room.nickname || room.title || `${c.roomIdFallback} ${room.roomId}`;
         const active = room.roomId === state.activeRoomId;
         const aria = formatTemplate(c.favoriteStatusAria, { name, status: info.label });
@@ -49,7 +49,7 @@ function SidebarFavorites({ store, state, c, horizontal }) {
             className={`dv-sb-fav-btn${active ? ' is-active' : ''}`}
             title={aria}
             aria-label={aria}
-            onClick={() => store.openRoom(room.roomId)}
+            onClick={() => store.openRoom(room.roomId, room)}
           >
             <span className={`dv-fav-dot${info.online ? ' is-live' : (info.known ? ' is-off' : ' is-checking')}`} />
             <span className="dv-sb-fav-main">

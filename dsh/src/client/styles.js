@@ -566,6 +566,80 @@ body:not([data-ds-dark-theme]) .dv-dm-name { color: #53689e; }
 .dv-sheet-close:hover { background: var(--dv-hover); color: var(--dv-text); }
 .dv-sheet-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 18px 24px 24px; }
 
+/* account / follow / reply */
+.dv-account-btn { position: relative; }
+.dv-account-thumb { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; display: block; }
+.dv-account-online { position: absolute; right: 4px; bottom: 4px; width: 7px; height: 7px; border-radius: 50%; background: var(--dv-green); box-shadow: 0 0 0 2px var(--dv-surface1); }
+.dv-follow-btn.is-following { color: var(--dv-blue); border-color: color-mix(in srgb, var(--dv-blue) 45%, var(--dv-border)); background: var(--dv-blue-soft); }
+.dv-follow-btn .dv-spinner { width: 12px; height: 12px; }
+.dv-account-modal { width: min(560px, calc(100vw - 40px)); }
+.dv-account-intro { margin: 2px 0 8px; color: var(--dv-text2); font-size: 13px; line-height: 1.65; }
+.dv-account-risk { display: flex; gap: 6px; margin: 0 0 14px; color: var(--dv-text4); font-size: 11.5px; line-height: 1.6; }
+.dv-account-risk .dv-icon { margin-top: 2px; }
+.dv-account-error { margin: 0 0 10px; padding: 8px 10px; border: 1px solid color-mix(in srgb, var(--dv-rose) 40%, var(--dv-border)); border-radius: 10px; background: var(--dv-rose-soft); color: var(--dv-text2); font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+.dv-account-modal .dv-btn { height: 34px; padding: 0 14px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid var(--dv-border); border-radius: 10px; background: var(--dv-surface1); color: var(--dv-text2); font-size: 12.5px; cursor: pointer; white-space: nowrap; }
+.dv-account-modal .dv-btn:hover:not(:disabled) { background: var(--dv-hover); color: var(--dv-text); }
+.dv-account-modal .dv-btn.primary { background: var(--dv-blue); border-color: var(--dv-blue); color: #fff; }
+.dv-account-modal .dv-btn.primary:hover:not(:disabled) { background: var(--dv-blue); color: #fff; filter: brightness(1.08); }
+.dv-account-modal .dv-btn .dv-spinner { width: 12px; height: 12px; }
+.dv-account-login { width: 100%; }
+.dv-account-qr-wrap { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 14px; border: 1px solid var(--dv-border); border-radius: 16px; background: var(--dv-surface1); }
+.dv-account-qr { width: 200px; height: 200px; padding: 8px; border-radius: 12px; background: #fff; object-fit: contain; image-rendering: pixelated; }
+.dv-account-qr-loading { width: 200px; height: 200px; display: grid; place-items: center; border-radius: 12px; background: var(--dv-surface2); }
+.dv-account-qr-label { color: var(--dv-text2); font-size: 12.5px; text-align: center; }
+.dv-account-mfa { width: 100%; max-width: 320px; display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+.dv-account-sms-input { height: 36px; padding: 0 11px; border: 1px solid var(--dv-border); border-radius: 10px; background: var(--dv-input); color: var(--dv-text); font-size: 13px; }
+.dv-account-sms-input:focus-visible { outline: 2px solid var(--dv-blue); outline-offset: 1px; }
+.dv-account-mfa-actions { display: flex; gap: 8px; justify-content: center; }
+.dv-account-profile { display: flex; align-items: center; gap: 12px; padding: 4px 0 16px; border-bottom: 1px solid var(--dv-border); }
+.dv-account-avatar { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; flex: none; }
+.dv-account-avatar-fallback { display: grid; place-items: center; background: var(--dv-surface3); color: var(--dv-text3); font-size: 15px; font-weight: 600; }
+.dv-account-profile-main { flex: 1; min-width: 0; }
+.dv-account-name { font-size: 15px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dv-account-uid { color: var(--dv-text4); font-size: 11px; margin-top: 2px; }
+.dv-account-section { padding-top: 16px; }
+.dv-account-section-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; color: var(--dv-text2); font-size: 12.5px; font-weight: 500; }
+.dv-account-refresh { display: inline-flex; align-items: center; gap: 5px; border: none; background: transparent; color: var(--dv-text3); font-size: 11.5px; cursor: pointer; padding: 4px 6px; border-radius: 7px; }
+.dv-account-refresh:hover:not(:disabled) { background: var(--dv-hover); color: var(--dv-text); }
+.dv-account-refresh .dv-spinner { width: 11px; height: 11px; }
+.dv-account-empty { padding: 12px; border: 1px dashed var(--dv-border); border-radius: 12px; color: var(--dv-text4); font-size: 12px; text-align: center; display: flex; align-items: center; justify-content: center; gap: 7px; }
+.dv-account-live-list { display: flex; flex-direction: column; gap: 6px; }
+.dv-account-live { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; border: 1px solid var(--dv-border); border-radius: 12px; background: var(--dv-surface1); color: var(--dv-text); text-align: left; cursor: pointer; }
+.dv-account-live:hover { background: var(--dv-hover); }
+.dv-account-live-avatar { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; flex: none; font-size: 13px; }
+.dv-account-live-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.dv-account-live-name { font-size: 12.5px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dv-account-live-title { color: var(--dv-text4); font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dv-account-user-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.dv-account-user { display: inline-flex; align-items: center; gap: 5px; max-width: 180px; padding: 4px 9px 4px 4px; border: 1px solid var(--dv-border); border-radius: 999px; background: var(--dv-surface1); }
+.dv-account-user-avatar { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; flex: none; font-size: 10px; }
+.dv-account-user-name { font-size: 11.5px; color: var(--dv-text2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dv-favorite-followed { padding: 1px 5px; border-radius: 5px; background: var(--dv-blue-soft); color: var(--dv-text2); font-size: 9.5px; }
+.dv-dm-ai { flex: none; width: 22px; height: 22px; margin-top: -1px; display: grid; place-items: center; border: none; border-radius: 6px; background: transparent; color: var(--dv-text4); cursor: pointer; opacity: .5; }
+.dv-dm-ai:hover, .dv-dm-ai:focus-visible, .dv-dm-ai.is-busy { opacity: 1; background: var(--dv-blue-soft); color: var(--dv-deep-hi); }
+.dv-dm-ai:disabled { cursor: default; }
+.dv-dm-ai .dv-spinner { width: 11px; height: 11px; }
+.dv-reply-bar { flex: none; position: relative; padding: 8px 12px; border-top: 1px solid var(--dv-border); background: var(--dv-surface1); }
+.dv-reply-row { display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 5px 0 6px; border: 1px solid var(--dv-border); border-radius: 12px; background: var(--dv-input); }
+.dv-reply-row:focus-within { border-color: color-mix(in srgb, var(--dv-blue) 55%, var(--dv-border)); }
+.dv-reply-at, .dv-reply-send { width: 27px; height: 27px; display: grid; place-items: center; flex: none; border: none; border-radius: 8px; background: transparent; color: var(--dv-text3); cursor: pointer; }
+.dv-reply-at:hover, .dv-reply-at.is-open { background: var(--dv-blue-soft); color: var(--dv-deep-hi); }
+.dv-reply-send { background: var(--dv-blue); color: #fff; }
+.dv-reply-send:disabled { opacity: .35; cursor: default; }
+.dv-reply-send .dv-spinner { width: 12px; height: 12px; }
+.dv-reply-input { flex: 1; min-width: 0; height: 100%; border: none; outline: none; background: transparent; color: var(--dv-text); font-size: 12.5px; }
+.dv-reply-input::placeholder { color: var(--dv-text4); }
+.dv-reply-msg { margin-bottom: 6px; padding: 5px 8px; border-radius: 8px; background: var(--dv-surface2); color: var(--dv-text2); font-size: 11px; line-height: 1.4; overflow-wrap: anywhere; }
+.dv-reply-msg.is-error { background: var(--dv-rose-soft); color: var(--dv-text2); }
+.dv-reply-mentions { position: absolute; left: 12px; right: 12px; bottom: calc(100% - 4px); z-index: 10; max-height: 180px; overflow-y: auto; display: flex; flex-wrap: wrap; gap: 6px; padding: 9px; border: 1px solid var(--dv-border-strong); border-radius: 12px; background: var(--dv-surface2); box-shadow: var(--dv-shadow); }
+.dv-reply-mention { height: 26px; padding: 0 9px; border: 1px solid var(--dv-border); border-radius: 8px; background: var(--dv-surface1); color: var(--dv-text2); font-size: 11.5px; cursor: pointer; max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dv-reply-mention:hover { background: var(--dv-hover); color: var(--dv-text); }
+.dv-reply-mention-empty { color: var(--dv-text4); font-size: 11.5px; padding: 3px 2px; }
+.dv-danmaku-card.is-compact .dv-reply-bar { padding: 7px 9px; }
+.dv-danmaku-card.is-compact .dv-reply-input { font-size: 12px; }
+.dv-dm-notice { bottom: 94px; }
+.dv-danmaku-card.is-compact .dv-dm-notice { bottom: 90px; }
+
 /* responsive */
 @media (max-width: 1160px) {
   .dv-body { grid-template-columns: minmax(0, 1fr) minmax(360px, 410px); }

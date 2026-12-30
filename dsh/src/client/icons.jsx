@@ -173,6 +173,24 @@ export function Icon({ name, size = 16, className, ...rest }) {
           <rect x="14" y="14" width="6.5" height="6" rx="2" />
         </svg>
       );
+    case 'user':
+      return (
+        <svg {...base}>
+          <circle cx="12" cy="8.2" r="3.7" />
+          <path d="M4.8 20c.7-3.4 3.4-5.4 7.2-5.4s6.5 2 7.2 5.4" />
+        </svg>
+      );
+    case 'qrcode':
+      return (
+        <svg {...base}>
+          <rect x="4" y="4" width="6.2" height="6.2" rx="1.2" />
+          <rect x="13.8" y="4" width="6.2" height="6.2" rx="1.2" />
+          <rect x="4" y="13.8" width="6.2" height="6.2" rx="1.2" />
+          <path d="M14 14h2.4v2.4H14zM18 14h2v2M14 18v2h2.4M18 18h2v2" />
+        </svg>
+      );
+    case 'at':
+      return <svg {...base}><circle cx="12" cy="12" r="4" /><path d="M16 8v4.5a2.5 2.5 0 0 0 4.3 1.7A9 9 0 1 0 17 20" /></svg>;
     default:
       return null;
   }

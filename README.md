@@ -5,7 +5,7 @@
 | 版本 | 目录 | 形态 |
 | --- | --- | --- |
 | 原前后端 Web 版（v1.0） | `backend/`、`frontend/`、`static/` | Vue 3 + Vite 前端，Flask 后端；独立运行，适配桌面和移动端 |
-| DSH 插件版（v0.2.5） | `dsh/` | 安装在 DeepSeek Harness（DSH）中；Host 随插件运行，无需 Python、Flask 或额外端口 |
+| DSH 插件版（v0.3.0） | `dsh/` | 安装在 DeepSeek Harness（DSH）中；Host 随插件运行，无需 Python、Flask 或额外端口 |
 
 > 原 Web 版的 `backend/`、`frontend/`、`static/` 代码未改动；DSH 插件是新增的独立目录。
 
@@ -44,9 +44,11 @@ cd frontend && npm install && npm run dev                        # http://localh
 **功能**
 
 - 官网分类发现（不加载封面，支持翻页）与按主播昵称搜索；收藏房间、开播状态自动刷新
+- 抖音账号：扫码登录（支持短信二次验证）、关注主播与关注直播列表；收藏与关注直播合并去重
 - 多画质播放（原画 / 超清 / 高清 / 标清 / 流畅，优先 FLV）；静音、关画面、仅声音、拖拽大小
 - 实时弹幕：跟随最新 / 暂停 / 重连；TXT / CSV / JSON 导出（最近 3000 条）
 - 一键 AI 分析：取最近最多 300 条弹幕，直接调用 DSH 默认模型，输入与分析结果流式显示在房间左侧，不创建、不切换任何会话（需先配置默认模型）
+- 弹幕回复：每条弹幕后的 AI 按钮生成建议并填入底部输入框，确认后手动发送；支持 `@` 最近弹幕观众（纯文本）
 - 右侧栏观看；房间胶囊 ❌ 关闭直播但保留收藏；左上角「返回工作台」回发现首页
 - 中英文跟随 DSH，支持亮 / 暗主题
 
@@ -58,7 +60,7 @@ cd frontend && npm install && npm run dev                        # http://localh
 cd dsh
 npm install
 npm run build
-npm test        # 38 项离线测试
+npm test        # 57 项离线测试
 ```
 
 详细说明：[dsh/README.md](dsh/README.md) · [DETAIL.md](dsh/docs/DETAIL.md)（[English](dsh/docs/DETAIL.en.md)）
@@ -67,12 +69,13 @@ npm test        # 38 项离线测试
 
 ```
 backend/ + frontend/ + static/   原前后端 Web 版
-dsh/                             DSH 插件版（v0.2.5）
+dsh/                             DSH 插件版（v0.3.0）
 ```
 
 ## 说明
 
 - 截图中的直播间为公开直播间；DSH 插件截图来自隔离测试环境，不含个人工作区或账号信息，内嵌分析截图为本地 mock 模型回答。
-- 不做录制 / 回放、发送弹幕、多房间同时播放；iPhone / iPad 设备外框仅原 Web 版支持。
+- 支持手动回复单条弹幕；不做录制 / 回放、自动/批量回复、原生 `@` 提及、多房间同时播放；iPhone / iPad 设备外框仅原 Web 版支持。
+- 账号功能使用抖音网页版非官方接口，登录 Cookie 只保存在本机；可能触发安全验证或风控，请低频、手动使用。
 - 直播接口、签名和 CDN 由第三方控制，可能变化；项目仅供学习交流，禁止非法滥用。
 - 第三方许可见 [dsh/THIRD_PARTY_NOTICES.md](dsh/THIRD_PARTY_NOTICES.md)。

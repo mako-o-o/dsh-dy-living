@@ -64,6 +64,12 @@ function sanitizeRooms(raw) {
       lastPlayedAt: Number.isFinite(Number(item.lastPlayedAt)) ? Number(item.lastPlayedAt) : 0,
       addedAt: Number.isFinite(Number(item.addedAt)) ? Number(item.addedAt) : Date.now(),
       favorite: item.favorite === true,
+      owner: item.owner && typeof item.owner === 'object' ? {
+        uid: String(item.owner.uid || ''),
+        secUid: String(item.owner.secUid || ''),
+        nickname: typeof item.owner.nickname === 'string' ? item.owner.nickname.slice(0, 80) : '',
+        avatar: typeof item.owner.avatar === 'string' ? item.owner.avatar.slice(0, 500) : '',
+      } : null,
     });
     if (rooms.length >= MAX_ROOMS) break;
   }
@@ -121,6 +127,35 @@ function idleDiscovery() {
   };
 }
 
+function idleAccount() {
+  return {
+    status: 'idle',
+    user: null,
+    error: '',
+    qr: null,
+    followingUsers: [],
+    followingLive: [],
+    followingStatus: 'idle',
+    followingError: '',
+    followingLoadedAt: 0,
+    followBusy: false,
+    followError: '',
+  };
+}
+
+function idleReply() {
+  return {
+    draft: '',
+    targetId: '',
+    targetName: '',
+    busyId: '',
+    sending: false,
+    error: '',
+    notice: '',
+    focusAt: 0,
+  };
+}
+
 function findLastIndex(list, predicate) {
   for (let i = list.length - 1; i >= 0; i -= 1) {
     if (predicate(list[i], i)) return i;
@@ -146,6 +181,8 @@ export function createStore() {
     sidebarVisible: false,
     rightSidebarAvailable: false,
     analysis: null,
+    account: idleAccount(),
+    reply: idleReply(),
   };
 
   const listeners = new Set();
@@ -156,6 +193,10 @@ export function createStore() {
   let openRightSidebarAction = null;
   let analysisController = null;
   let analysisSeq = 0;
+  let accountInitStarted = false;
+  let qrPollTimer = null;
+  let qrSeq = 0;
+  let replyNoticeTimer = null;
   let surfaceTimer = null;
   let statusPollTimer = null;
   let statusInFlight = false;
@@ -499,6 +540,14 @@ export function createStore() {
       if (typeof partial[key] === 'string' && partial[key].trim() !== '') clean[key] = partial[key].trim().slice(0, key === 'inputRaw' ? 500 : 160);
     }
     if (typeof partial.favorite === 'boolean') clean.favorite = partial.favorite;
+    if (partial.owner && typeof partial.owner === 'object') {
+      clean.owner = {
+        uid: String(partial.owner.uid || ''),
+        secUid: String(partial.owner.secUid || ''),
+        nickname: typeof partial.owner.nickname === 'string' ? partial.owner.nickname.slice(0, 80) : '',
+        avatar: typeof partial.owner.avatar === 'string' ? partial.owner.avatar.slice(0, 500) : '',
+      };
+    }
     if (Number.isFinite(Number(partial.lastPlayedAt))) clean.lastPlayedAt = Number(partial.lastPlayedAt);
     else if (touch) clean.lastPlayedAt = Date.now();
     let room;
@@ -514,6 +563,7 @@ export function createStore() {
         lastPlayedAt: 0,
         addedAt: Date.now(),
         favorite: false,
+        owner: null,
         ...clean,
       };
     }
@@ -841,6 +891,7 @@ export function createStore() {
       roomId: room.roomId,
       title: room.title,
       nickname: room.nickname || '',
+      owner: room.owner || null,
       qualities: room.qualities,
       currentQualityId: quality.id,
       currentQualityLabel: qualityFull(quality),
@@ -1149,7 +1200,15 @@ export function createStore() {
       : ((opts.room && opts.room.lastQuality) || prefs.defaultQuality);
     const requestedQualityLabel = qualityName(requestedQualityId, state.lang);
     const existingRoom = targetRoomId ? state.rooms.find((room) => room.roomId === targetRoomId) : null;
-    if (targetRoomId) upsertRoom({ roomId: targetRoomId, inputRaw: isInput ? inputRaw : '' });
+    if (targetRoomId) {
+      upsertRoom({
+        roomId: targetRoomId,
+        inputRaw: isInput ? inputRaw : '',
+        title: opts.room?.title || '',
+        nickname: opts.room?.nickname || '',
+        owner: opts.room?.owner || null,
+      });
+    }
     const displayTarget = targetRoomId ? targetRoomId : truncateText(inputRaw, 46);
     const promptText = isInput
       ? p.promptConnect(displayTarget, requestedQualityLabel)
@@ -1285,6 +1344,7 @@ export function createStore() {
       roomId: room.roomId,
       title,
       nickname: room.nickname || '',
+      owner: room.owner || null,
       inputRaw: isInput ? inputRaw : (existingRoom?.inputRaw || ''),
       lastQuality: quality.id,
       lastPlayedAt: Date.now(),
@@ -1321,10 +1381,11 @@ export function createStore() {
     return true;
   }
 
-  function openRoom(roomId) {
+  function openRoom(roomId, roomMeta = null) {
     const id = String(roomId || '').trim();
     if (!id) return;
-    const room = state.rooms.find((item) => item.roomId === id);
+    const room = state.rooms.find((item) => item.roomId === id)
+      || (roomMeta && String(roomMeta.roomId || '') === id ? roomMeta : null);
     if (!room) {
       if (/^\d{4,24}$/.test(id)) submitInput(id);
       return;
@@ -1777,6 +1838,375 @@ export function createStore() {
     if (state.analysis) emit({ analysis: null });
   }
 
+  // ── 抖音账号 / 关注 / 回复 ─────────────────────────────────────────────
+
+  function patchAccount(patch) {
+    if (disposed) return;
+    emit({ account: { ...state.account, ...patch } });
+  }
+
+  function stopQrPoll() {
+    if (qrPollTimer) {
+      clearTimeout(qrPollTimer);
+      qrPollTimer = null;
+    }
+  }
+
+  async function initAccount() {
+    if (accountInitStarted || disposed) return;
+    accountInitStarted = true;
+    patchAccount({ status: 'loading', error: '' });
+    const data = await callApi('/account/status');
+    if (disposed) return;
+    if (data?.ok) {
+      const loggedIn = Boolean(data.loggedIn && data.user);
+      patchAccount({
+        status: loggedIn ? 'loggedIn' : 'loggedOut',
+        user: data.user || null,
+        error: data.error || '',
+      });
+      if (loggedIn) void refreshFollowing();
+    } else {
+      patchAccount({ status: 'error', error: data?.message || getCopy(state.lang).accountFailed });
+    }
+  }
+
+  async function startQrLogin() {
+    if (disposed) return false;
+    stopQrPoll();
+    const seq = ++qrSeq;
+    patchAccount({
+      error: '',
+      qr: { token: '', dataUrl: '', state: 'loading', expireAt: 0, error: '', mfa: false, smsSent: false },
+    });
+    const data = await callApi('/account/qr', { method: 'POST', body: {} });
+    if (disposed || seq !== qrSeq) return false;
+    if (!data?.ok) {
+      patchAccount({
+        qr: {
+          ...(state.account.qr || {}),
+          state: 'error',
+          error: data?.message || getCopy(state.lang).accountFailed,
+        },
+      });
+      return false;
+    }
+    const qr = {
+      token: data.token,
+      dataUrl: data.qrDataUrl,
+      state: 'waiting',
+      expireAt: Date.now() + (Number(data.expireSeconds) || 120) * 1000,
+      error: '',
+      mfa: false,
+      smsSent: false,
+    };
+    patchAccount({ qr });
+    scheduleQrPoll(qr.token, seq);
+    return true;
+  }
+
+  function scheduleQrPoll(token, seq, delay = 2000) {
+    stopQrPoll();
+    qrPollTimer = setTimeout(() => {
+      qrPollTimer = null;
+      void pollQr(token, seq);
+    }, delay);
+  }
+
+  async function pollQr(token, seq = qrSeq) {
+    if (disposed || seq !== qrSeq) return;
+    const current = state.account.qr;
+    if (!current || current.token !== token || current.state === 'mfa') return;
+    const data = await callApi('/account/qr/check', { method: 'POST', body: { token } });
+    if (disposed || seq !== qrSeq || !state.account.qr || state.account.qr.token !== token) return;
+    if (data?.ok) {
+      if (data.state === 'confirmed') {
+        stopQrPoll();
+        patchAccount({
+          status: 'loggedIn',
+          user: data.user || null,
+          error: '',
+          qr: { ...state.account.qr, state: 'confirmed', error: '' },
+        });
+        void refreshFollowing();
+        return;
+      }
+      if (data.state === 'expired' || data.state === 'error') {
+        patchAccount({ qr: { ...state.account.qr, state: data.state, error: data?.message || '' } });
+        return;
+      }
+      if (data.state === 'mfa') {
+        patchAccount({ qr: { ...state.account.qr, state: 'mfa', mfa: true, smsSent: Boolean(state.account.qr.smsSent), error: '' } });
+        return;
+      }
+      patchAccount({ qr: { ...state.account.qr, state: data.state || 'waiting', error: '' } });
+      scheduleQrPoll(token, seq);
+      return;
+    }
+    if (data?.code === 'QR_EXPIRED') {
+      patchAccount({ qr: { ...state.account.qr, state: 'expired', error: data.message || '' } });
+      return;
+    }
+    if (data?.code === 'NETWORK' || data?.code === 'TIMEOUT') {
+      scheduleQrPoll(token, seq, 3000);
+      return;
+    }
+    patchAccount({ qr: { ...state.account.qr, state: 'error', error: data?.message || getCopy(state.lang).accountFailed } });
+  }
+
+  async function sendQrSms() {
+    const qr = state.account.qr;
+    if (!qr?.token) return false;
+    const data = await callApi('/account/qr/sms/send', { method: 'POST', body: { token: qr.token } });
+    if (disposed || !state.account.qr || state.account.qr.token !== qr.token) return false;
+    if (!data?.ok) {
+      patchAccount({ qr: { ...state.account.qr, error: data?.message || getCopy(state.lang).accountFailed } });
+      return false;
+    }
+    patchAccount({ qr: { ...state.account.qr, smsSent: true, error: '' } });
+    return true;
+  }
+
+  async function verifyQrSms(code) {
+    const qr = state.account.qr;
+    if (!qr?.token) return false;
+    const value = String(code || '').trim();
+    if (!value) {
+      patchAccount({ qr: { ...state.account.qr, error: getCopy(state.lang).smsCodeRequired } });
+      return false;
+    }
+    const data = await callApi('/account/qr/sms/verify', { method: 'POST', body: { token: qr.token, code: value } });
+    if (disposed || !state.account.qr || state.account.qr.token !== qr.token) return false;
+    if (!data?.ok) {
+      patchAccount({ qr: { ...state.account.qr, error: data?.message || getCopy(state.lang).accountFailed } });
+      return false;
+    }
+    patchAccount({ qr: { ...state.account.qr, state: 'waiting', mfa: false, smsSent: false, error: '' } });
+    scheduleQrPoll(qr.token, qrSeq, 900);
+    return true;
+  }
+
+  function cancelQrLogin() {
+    stopQrPoll();
+    qrSeq += 1;
+    if (state.account.qr) patchAccount({ qr: null });
+  }
+
+  async function logoutAccount() {
+    stopQrPoll();
+    qrSeq += 1;
+    const data = await callApi('/account/logout', { method: 'POST', body: {} });
+    if (disposed) return;
+    if (data?.ok) {
+      patchAccount({ ...idleAccount(), status: 'loggedOut' });
+    } else {
+      patchAccount({ error: data?.message || getCopy(state.lang).accountFailed });
+    }
+    return data;
+  }
+
+  async function refreshFollowing() {
+    if (disposed || !state.account.user) return;
+    patchAccount({ followingStatus: 'loading', followingError: '' });
+    const data = await callApi('/account/following');
+    if (disposed) return;
+    if (data?.ok) {
+      patchAccount({
+        followingStatus: 'idle',
+        followingUsers: Array.isArray(data.users) ? data.users : [],
+        followingLive: Array.isArray(data.liveRooms) ? data.liveRooms : [],
+        followingLoadedAt: Number(data.fetchedAt) || Date.now(),
+        followingError: data.liveError || '',
+      });
+      return;
+    }
+    if (data?.code === 'NOT_LOGGED_IN') {
+      patchAccount({ ...idleAccount(), status: 'loggedOut', followingError: data.message || '' });
+      return;
+    }
+    patchAccount({ followingStatus: 'error', followingError: data?.message || getCopy(state.lang).followingFailed });
+  }
+
+  function isFollowing(secUid) {
+    const id = String(secUid || '');
+    if (!id) return false;
+    return state.account.followingUsers.some((user) => user.secUid === id);
+  }
+
+  async function toggleFollow(roomId = state.activeRoomId) {
+    const id = String(roomId || '').trim();
+    if (!id) return { ok: false, message: getCopy(state.lang).followingNoRoom };
+    if (!state.account.user) return { ok: false, code: 'NOT_LOGGED_IN', message: getCopy(state.lang).replyNeedLogin };
+    if (state.account.followBusy) return { ok: false, message: '' };
+    const owner = (state.roomData?.roomId === id ? state.roomData?.owner : null)
+      || state.rooms.find((room) => room.roomId === id)?.owner
+      || state.account.followingLive.find((room) => room.roomId === id)
+      || {};
+    const secUid = owner.secUid || '';
+    const uid = owner.uid || '';
+    const following = isFollowing(secUid);
+    patchAccount({ followBusy: true, followError: '' });
+    const data = await callApi('/account/follow', {
+      method: 'POST',
+      body: { roomId: id, secUid, uid, action: following ? 'unfollow' : 'follow' },
+    });
+    if (disposed) return data;
+    if (!data?.ok) {
+      patchAccount({ followBusy: false, followError: data?.message || getCopy(state.lang).followFailed });
+      return data;
+    }
+    let users = state.account.followingUsers.slice();
+    let live = state.account.followingLive.slice();
+    const targetSec = secUid || data.user?.secUid || '';
+    if (data.following) {
+      if (targetSec && !users.some((user) => user.secUid === targetSec)) {
+        users.push({
+          secUid: targetSec,
+          uid: uid || data.user?.uid || '',
+          nickname: owner.nickname || state.roomData?.nickname || state.rooms.find((room) => room.roomId === id)?.nickname || '',
+          avatar: owner.avatar || '',
+          uniqueId: '',
+        });
+      }
+      if (!live.some((room) => room.roomId === id)) {
+        const saved = state.rooms.find((room) => room.roomId === id) || {};
+        live.push({
+          roomId: id,
+          title: state.roomData?.title || saved.title || `直播间 ${id}`,
+          nickname: owner.nickname || state.roomData?.nickname || saved.nickname || '',
+          secUid: targetSec,
+          uid,
+          avatar: owner.avatar || '',
+          live: true,
+          status: 2,
+          viewerCount: null,
+        });
+      }
+    } else {
+      users = users.filter((user) => user.secUid !== targetSec && (!uid || user.uid !== uid));
+      live = live.filter((room) => room.roomId !== id && (!targetSec || room.secUid !== targetSec));
+    }
+    patchAccount({ followBusy: false, followingUsers: users, followingLive: live, followError: '' });
+    return data;
+  }
+
+  function scheduleReplyNoticeClear() {
+    if (replyNoticeTimer) clearTimeout(replyNoticeTimer);
+    replyNoticeTimer = setTimeout(() => {
+      replyNoticeTimer = null;
+      if (disposed) return;
+      if (state.reply.notice || state.reply.error) {
+        emit({ reply: { ...state.reply, notice: '', error: '' } });
+      }
+    }, 3200);
+  }
+
+  function setReplyDraft(draft) {
+    emit({ reply: { ...state.reply, draft: String(draft ?? ''), error: '', notice: '' } });
+  }
+
+  function appendReplyMention(name) {
+    const clean = String(name || '').trim();
+    if (!clean) return;
+    const current = String(state.reply.draft || '');
+    const separator = current && !/\s$/.test(current) ? ' ' : '';
+    emit({
+      reply: {
+        ...state.reply,
+        draft: `${current}${separator}@${clean} `,
+        targetName: clean,
+        error: '',
+        notice: '',
+        focusAt: Date.now(),
+      },
+    });
+  }
+
+  async function suggestReply(message) {
+    if (disposed || state.reply.busyId) return false;
+    const content = String(message?.content || '').trim();
+    if (!content) return false;
+    const messageId = String(message.id || '');
+    emit({
+      reply: {
+        ...state.reply,
+        busyId: messageId,
+        targetId: messageId,
+        targetName: message.user?.name || '',
+        error: '',
+        notice: '',
+      },
+    });
+    const roomId = state.activeRoomId || state.playback?.request?.roomId || '';
+    const room = state.rooms.find((item) => item.roomId === roomId) || null;
+    const data = await callApi('/reply/suggest', {
+      method: 'POST',
+      body: {
+        roomTitle: state.roomData?.title || room?.title || '',
+        nickname: state.roomData?.nickname || room?.nickname || '',
+        userName: message.user?.name || '',
+        content,
+        lang: state.lang,
+      },
+    });
+    if (disposed) return false;
+    if (!data?.ok) {
+      emit({ reply: { ...state.reply, busyId: '', error: data?.message || getCopy(state.lang).replySuggestFailed } });
+      scheduleReplyNoticeClear();
+      return false;
+    }
+    const name = String(message.user?.name || '').trim();
+    const text = data.text || '';
+    emit({
+      reply: {
+        ...state.reply,
+        busyId: '',
+        targetId: messageId,
+        targetName: name,
+        draft: `${name ? `@${name} ` : ''}${text}`,
+        focusAt: Date.now(),
+        notice: getCopy(state.lang).replyFilled,
+        error: '',
+      },
+    });
+    scheduleReplyNoticeClear();
+    return true;
+  }
+
+  async function sendReply(roomIdOverride = '') {
+    if (disposed || state.reply.sending) return { ok: false };
+    const content = String(state.reply.draft || '').trim();
+    if (!content) return { ok: false, code: 'EMPTY', message: '' };
+    if (!state.account.user) {
+      emit({ reply: { ...state.reply, error: getCopy(state.lang).replyNeedLogin, notice: '' } });
+      scheduleReplyNoticeClear();
+      return { ok: false, code: 'NOT_LOGGED_IN', message: getCopy(state.lang).replyNeedLogin };
+    }
+    const roomId = String(roomIdOverride || state.activeRoomId || state.playback?.request?.roomId || '').trim();
+    if (!roomId) return { ok: false, code: 'NO_ROOM', message: '' };
+    emit({ reply: { ...state.reply, sending: true, error: '', notice: '' } });
+    const data = await callApi('/account/reply', { method: 'POST', body: { roomId, content } });
+    if (disposed) return data;
+    if (!data?.ok) {
+      emit({ reply: { ...state.reply, sending: false, error: data?.message || getCopy(state.lang).replyFailed, notice: '' } });
+      scheduleReplyNoticeClear();
+      return data || { ok: false };
+    }
+    emit({
+      reply: {
+        ...state.reply,
+        sending: false,
+        draft: '',
+        targetId: '',
+        targetName: '',
+        error: '',
+        notice: getCopy(state.lang).replySent,
+      },
+    });
+    scheduleReplyNoticeClear();
+    return data;
+  }
+
   async function startAnalysis() {
     if (disposed) return false;
     const prompt = buildDanmakuAnalysisPrompt(state, state.lang);
@@ -1953,6 +2383,14 @@ export function createStore() {
 
   function dispose() {
     disposed = true;
+    if (qrPollTimer) {
+      clearTimeout(qrPollTimer);
+      qrPollTimer = null;
+    }
+    if (replyNoticeTimer) {
+      clearTimeout(replyNoticeTimer);
+      replyNoticeTimer = null;
+    }
     if (surfaceTimer) {
       clearTimeout(surfaceTimer);
       surfaceTimer = null;
@@ -2031,6 +2469,20 @@ export function createStore() {
     setOpenWorkspaceAction,
     setOpenRightSidebarAction,
     openRightSidebar,
+    initAccount,
+    startQrLogin,
+    pollQr,
+    sendQrSms,
+    verifyQrSms,
+    cancelQrLogin,
+    logoutAccount,
+    refreshFollowing,
+    isFollowing,
+    toggleFollow,
+    setReplyDraft,
+    appendReplyMention,
+    suggestReply,
+    sendReply,
     startAnalysis,
     stopAnalysis,
     clearAnalysis,

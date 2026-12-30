@@ -31,8 +31,40 @@ export function roomStatusInfo(roomId, state, c, fallback = null) {
   return { known: false, online: false, label: c.favoriteChecking };
 }
 
+export function favoriteItems(state) {
+  const items = [];
+  const seen = new Set();
+  const followedIds = new Set((state.account?.followingLive || []).map((room) => room.roomId));
+  for (const room of state.rooms.filter((item) => item.favorite)) {
+    if (!room?.roomId || seen.has(room.roomId)) continue;
+    seen.add(room.roomId);
+    items.push({ ...room, followed: followedIds.has(room.roomId) || Boolean(room.owner?.secUid && state.account?.followingUsers?.some((user) => user.secUid === room.owner.secUid)) });
+  }
+  for (const room of state.account?.followingLive || []) {
+    if (!room?.roomId || seen.has(room.roomId)) continue;
+    seen.add(room.roomId);
+    items.push({
+      roomId: room.roomId,
+      title: room.title || '',
+      nickname: room.nickname || '',
+      favorite: false,
+      followed: true,
+      live: true,
+      status: room.status ?? 2,
+      viewerCount: room.viewerCount ?? null,
+      owner: {
+        uid: room.uid || '',
+        secUid: room.secUid || '',
+        nickname: room.nickname || '',
+        avatar: room.avatar || '',
+      },
+    });
+  }
+  return items;
+}
+
 export function FavoritesBar({ store, state, c }) {
-  const favorites = state.rooms.filter((room) => room.favorite);
+  const favorites = favoriteItems(state);
   return (
     <div className={`dv-favorites-bar${favorites.length === 0 ? ' is-empty' : ''}`}>
       <span className="dv-favorites-label">
@@ -44,7 +76,7 @@ export function FavoritesBar({ store, state, c }) {
       ) : (
         <div className="dv-favorites-scroll">
           {favorites.map((room) => {
-            const info = roomStatusInfo(room.roomId, state, c);
+            const info = roomStatusInfo(room.roomId, state, c, room.followed ? { online: true } : null);
             const name = room.nickname || room.title || `${c.roomIdFallback} ${room.roomId}`;
             const active = room.roomId === state.activeRoomId;
             const aria = formatTemplate(c.favoriteStatusAria, { name, status: info.label });
@@ -55,10 +87,11 @@ export function FavoritesBar({ store, state, c }) {
                 className={`dv-favorite-btn${active ? ' is-active' : ''}`}
                 title={aria}
                 aria-label={aria}
-                onClick={() => store.openRoom(room.roomId)}
+                onClick={() => store.openRoom(room.roomId, room)}
               >
                 <span className={`dv-fav-dot${info.online ? ' is-live' : (info.known ? ' is-off' : ' is-checking')}`} />
                 <span className="dv-favorite-name">{name}</span>
+                {room.followed ? <span className="dv-favorite-followed">{c.favoritesFollowed}</span> : null}
                 <span className={`dv-favorite-status${info.online ? ' is-live' : ''}`}>{info.label}</span>
               </button>
             );
