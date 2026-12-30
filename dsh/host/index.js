@@ -6752,8 +6752,8 @@ var LiveCatalog = class {
     return categories;
   }
   /** Live rooms for one category path. */
-  async rooms(path2, { offset = "0", count = 15 } = {}) {
-    const categoryId = String(path2 || "");
+  async rooms(path3, { offset = "0", count = 15 } = {}) {
+    const categoryId = String(path3 || "");
     if (!CATEGORY_PATH_RE.test(categoryId)) {
       throw new ExtractError("INVALID_CATEGORY", "\u76F4\u64AD\u5206\u7C7B\u53C2\u6570\u4E0D\u6B63\u786E", 400);
     }
@@ -7521,7 +7521,7 @@ function normalizeLiveRoom(raw, fallback = {}) {
   if (!raw || typeof raw !== "object") return null;
   const owner = parseOwner(raw.owner || raw.anchor || raw.author || raw.user) || null;
   const roomId = String(
-    raw.web_rid || raw.webRid || raw.web_room_id || raw.room_id_str || raw.roomId || raw.owner?.web_rid || raw.anchor?.web_rid || raw.id_str || raw.room_id || fallback.roomId || ""
+    raw.web_rid || raw.webRid || raw.web_room_id || raw.room_id_str || raw.roomId || fallback.roomId || raw.owner?.web_rid || raw.anchor?.web_rid || raw.id_str || raw.room_id || ""
   ).trim();
   if (!/^\d{4,24}$/.test(roomId)) return null;
   const title = String(raw.title || raw.room_name || raw.roomname || raw.name || fallback.title || "").trim().slice(0, 160);
@@ -7537,7 +7537,7 @@ function normalizeLiveRoom(raw, fallback = {}) {
     avatar: owner?.avatar || firstUrl(raw.cover) || firstUrl(raw.cover_url) || "",
     viewerCount,
     status: status === null ? 2 : status,
-    live: status === null ? true : status === 2
+    live: fallback.live === true ? true : status === null ? true : status === 2
   };
 }
 function collectLiveRooms(value, out, seen, depth = 0) {
@@ -7547,6 +7547,20 @@ function collectLiveRooms(value, out, seen, depth = 0) {
     return;
   }
   if (typeof value !== "object") return;
+  if (value.room && typeof value.room === "object") {
+    const normalized = normalizeLiveRoom(value.room, {
+      roomId: value.web_rid || value.webRid || "",
+      title: value.room.title,
+      nickname: value.room.owner?.nickname,
+      live: true
+    });
+    if (normalized && !seen.has(normalized.roomId)) {
+      normalized.status = 2;
+      normalized.live = true;
+      seen.add(normalized.roomId);
+      out.push(normalized);
+    }
+  }
   if (value.owner || value.anchor || value.web_rid || value.webRid) {
     const normalized = normalizeLiveRoom(value);
     if (normalized && !seen.has(normalized.roomId)) {
@@ -7556,7 +7570,7 @@ function collectLiveRooms(value, out, seen, depth = 0) {
       }
     }
   }
-  for (const key of ["data", "room", "rooms", "room_info", "roomInfo", "room_list", "roomList", "list", "lives", "feeds", "items"]) {
+  for (const key of ["data", "rooms", "room_info", "roomInfo", "room_list", "roomList", "list", "lives", "feeds", "items"]) {
     if (value[key]) collectLiveRooms(value[key], out, seen, depth + 1);
   }
   if (Array.isArray(value.data)) collectLiveRooms(value.data, out, seen, depth + 1);
@@ -8102,6 +8116,28 @@ var DouyinAccount = class {
     this.clearSession();
     return { ok: true };
   }
+  /**
+   * Adopt a cookie jar captured from a real browser login and verify it with
+   * the profile endpoint. The browser owns HttpOnly cookies; this is the
+   * bridge that lets the Host use the same session for later API calls.
+   */
+  async adoptCookies(cookies) {
+    const map = {};
+    for (const [name2, value] of Object.entries(cookies || {})) {
+      if (name2 && value !== void 0 && value !== null) map[name2] = String(value);
+    }
+    if (!map.sessionid && !map.sessionid_ss) {
+      throw new AccountError("NOT_LOGGED_IN", "\u6D4F\u89C8\u5668\u4E2D\u8FD8\u6CA1\u6709\u68C0\u6D4B\u5230\u6296\u97F3\u767B\u5F55\u6001", 401);
+    }
+    this.jar = new CookieJar(map);
+    this.profile = null;
+    this.guestReady = false;
+    this.roomCache.clear();
+    const user = await this.refreshProfile(true);
+    if (!user) return null;
+    this.save();
+    return user;
+  }
   async fetchFollowingUsers() {
     if (!this.loggedIn) throw new AccountError("NOT_LOGGED_IN", "\u8BF7\u5148\u626B\u7801\u767B\u5F55\u6296\u97F3\u8D26\u53F7", 401);
     const profile = await this.refreshProfile();
@@ -8109,7 +8145,7 @@ var DouyinAccount = class {
     const users = [];
     let offset = 0;
     let maxTime = 0;
-    for (let page = 0; page < 4; page += 1) {
+    for (let page = 0; page < 50; page += 1) {
       const params = this.baseParams({
         user_id: profile.uid,
         sec_user_id: profile.secUid,
@@ -8155,7 +8191,8 @@ var DouyinAccount = class {
         }
       }
       if (!json.has_more || rows.length === 0) break;
-      offset += rows.length;
+      const nextOffset = Number(json.offset);
+      offset = Number.isFinite(nextOffset) && nextOffset > offset ? nextOffset : offset + rows.length;
       maxTime = Number(json.min_time || json.next_max_time || maxTime) || maxTime;
     }
     return users;
@@ -8201,12 +8238,59 @@ var DouyinAccount = class {
     const cached = this.roomCache.get(id);
     if (cached && Date.now() - cached.fetchedAt < 5 * 60 * 1e3) return cached;
     await this.throttle();
+    await this.ensureMainJar().catch(() => {
+    });
+    const ttwid = this.jar.get("ttwid") || "";
+    const liveHeaders = {
+      "User-Agent": BROWSER_UA,
+      Accept: "application/json, text/plain, */*",
+      "Accept-Language": "zh-CN,zh;q=0.9,en;q=0.8",
+      Referer: "https://live.douyin.com/",
+      ...ttwid ? { Cookie: `ttwid=${ttwid}` } : {}
+    };
+    const params = new URLSearchParams({
+      aid: "6383",
+      app_name: "douyin_web",
+      live_id: "1",
+      device_platform: "web",
+      language: "zh-CN",
+      browser_language: "zh-CN",
+      browser_platform: "Win32",
+      browser_name: "Chrome",
+      browser_version: "131.0.0.0",
+      web_rid: id
+    });
+    try {
+      const response = await this.fetchImpl(`https://live.douyin.com/webcast/room/web/enter/?${params}`, {
+        headers: liveHeaders,
+        signal: AbortSignal.timeout(2e4)
+      });
+      if (response.ok) {
+        const text = await response.text();
+        let json = null;
+        try {
+          json = JSON.parse(text);
+        } catch {
+          json = null;
+        }
+        const data = json?.data;
+        const roomInfo = Array.isArray(data?.data) ? data.data[0] : data?.room_info || data?.roomInfo || null;
+        const internalRoomId2 = String(roomInfo?.id_str || "");
+        const owner2 = parseOwner(roomInfo?.owner || data?.anchor || null);
+        if (internalRoomId2 || owner2) {
+          const result2 = { webRid: id, internalRoomId: internalRoomId2, owner: owner2, fetchedAt: Date.now() };
+          this.roomCache.set(id, result2);
+          return result2;
+        }
+      }
+    } catch {
+    }
     let html = "";
     try {
       const response = await this.fetchImpl(`https://live.douyin.com/${id}`, {
         headers: {
-          "User-Agent": ACCOUNT_UA,
-          Cookie: this.jar.toString(),
+          "User-Agent": BROWSER_UA,
+          Cookie: ttwid ? `ttwid=${ttwid}` : "",
           Referer: "https://live.douyin.com/",
           Accept: "text/html,application/xhtml+xml"
         },
@@ -8358,6 +8442,456 @@ function createAccountService(options = {}) {
   return new DouyinAccount(options);
 }
 
+// src/host/browser-login.js
+import { spawn } from "node:child_process";
+import fs2 from "node:fs";
+import os2 from "node:os";
+import path2 from "node:path";
+var LOGIN_URL = "https://www.douyin.com/";
+var POLL_INTERVAL_MS = 1500;
+var CONNECT_TIMEOUT_MS = 25e3;
+function sleep3(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+function browserCandidates() {
+  const out = [];
+  const configured = String(process.env.DOUYIN_LOGIN_BROWSER || "").trim();
+  if (configured) out.push(configured);
+  if (process.platform === "win32") {
+    const roots = [
+      process.env.PROGRAMFILES,
+      process.env["PROGRAMFILES(X86)"],
+      process.env.LOCALAPPDATA,
+      "C:\\Program Files",
+      "C:\\Program Files (x86)",
+      "D:\\Program Files",
+      "D:\\Program Files (x86)"
+    ].filter(Boolean);
+    for (const root of roots) {
+      out.push(path2.join(root, "Google", "Chrome", "Application", "chrome.exe"));
+      out.push(path2.join(root, "Microsoft", "Edge", "Application", "msedge.exe"));
+      out.push(path2.join(root, "Chromium", "Application", "chrome.exe"));
+    }
+  } else if (process.platform === "darwin") {
+    out.push("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome");
+    out.push("/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge");
+    out.push("/Applications/Chromium.app/Contents/MacOS/Chromium");
+  } else {
+    out.push(
+      "/usr/bin/google-chrome",
+      "/usr/bin/google-chrome-stable",
+      "/usr/bin/microsoft-edge",
+      "/usr/bin/chromium",
+      "/usr/bin/chromium-browser",
+      "/snap/bin/chromium"
+    );
+  }
+  return [...new Set(out)];
+}
+function findBrowser() {
+  for (const candidate of browserCandidates()) {
+    try {
+      if (candidate && fs2.existsSync(candidate)) return candidate;
+    } catch {
+    }
+  }
+  return "";
+}
+function isDouyinCookie(cookie) {
+  const domain = String(cookie?.domain || "").toLowerCase();
+  return domain === "douyin.com" || domain.endsWith(".douyin.com");
+}
+function cookiesToMap(cookies) {
+  const scored = [];
+  for (const cookie of cookies || []) {
+    if (!cookie || !cookie.name || cookie.value === void 0 || cookie.value === null) continue;
+    if (!isDouyinCookie(cookie)) continue;
+    const domain = String(cookie.domain || "").toLowerCase();
+    let score = 0;
+    if (domain === ".douyin.com") score = 30;
+    else if (domain === "douyin.com") score = 29;
+    else if (domain === "www.douyin.com") score = 20;
+    else if (domain === "www-hj.douyin.com") score = 15;
+    else if (domain === "live.douyin.com") score = 10;
+    if (String(cookie.path || "") === "/") score += 2;
+    scored.push({ cookie, score });
+  }
+  scored.sort((a, b) => a.score - b.score);
+  const map = {};
+  for (const { cookie } of scored) {
+    map[cookie.name] = String(cookie.value);
+  }
+  return map;
+}
+var CdpSocket = class {
+  constructor(url) {
+    if (typeof WebSocket !== "function") {
+      throw new AccountError("BROWSER_UNSUPPORTED", "\u5F53\u524D\u8FD0\u884C\u73AF\u5883\u4E0D\u652F\u6301\u6D4F\u89C8\u5668\u8C03\u8BD5\u8FDE\u63A5", 501);
+    }
+    this.url = url;
+    this.nextId = 0;
+    this.pending = /* @__PURE__ */ new Map();
+    this.closed = false;
+    this.ws = new WebSocket(url);
+  }
+  async open() {
+    await new Promise((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error("CDP connect timeout")), 1e4);
+      this.ws.addEventListener("open", () => {
+        clearTimeout(timer);
+        resolve();
+      }, { once: true });
+      this.ws.addEventListener("error", () => {
+        clearTimeout(timer);
+        reject(new Error("CDP connect failed"));
+      }, { once: true });
+    });
+    this.ws.addEventListener("message", (event) => {
+      let message;
+      try {
+        message = JSON.parse(String(event.data));
+      } catch {
+        return;
+      }
+      if (!message?.id || !this.pending.has(message.id)) return;
+      const pending = this.pending.get(message.id);
+      this.pending.delete(message.id);
+      clearTimeout(pending.timer);
+      if (message.error) pending.reject(new Error(message.error.message || "CDP error"));
+      else pending.resolve(message.result || {});
+    });
+    this.ws.addEventListener("close", () => {
+      this.closed = true;
+      for (const pending of this.pending.values()) {
+        clearTimeout(pending.timer);
+        pending.reject(new Error("CDP closed"));
+      }
+      this.pending.clear();
+    });
+  }
+  send(method, params = {}, timeoutMs = 15e3) {
+    if (this.closed || !this.ws || this.ws.readyState !== 1) {
+      return Promise.reject(new Error("CDP is not connected"));
+    }
+    return new Promise((resolve, reject) => {
+      const id = ++this.nextId;
+      const timer = setTimeout(() => {
+        if (this.pending.has(id)) {
+          this.pending.delete(id);
+          reject(new Error(`CDP timeout: ${method}`));
+        }
+      }, timeoutMs);
+      this.pending.set(id, { resolve, reject, timer });
+      try {
+        this.ws.send(JSON.stringify({ id, method, params }));
+      } catch (error) {
+        this.pending.delete(id);
+        clearTimeout(timer);
+        reject(error);
+      }
+    });
+  }
+  close() {
+    this.closed = true;
+    for (const pending of this.pending.values()) {
+      clearTimeout(pending.timer);
+      pending.reject(new Error("CDP closed"));
+    }
+    this.pending.clear();
+    try {
+      this.ws?.close();
+    } catch {
+    }
+  }
+};
+var BrowserLoginService = class {
+  constructor(options = {}) {
+    this.account = options.account;
+    this.browserPath = options.browserPath || findBrowser();
+    this.baseDir = options.baseDir || path2.join(process.env.DSH_HOME || path2.join(os2.homedir(), ".dsh"), "dy-living");
+    this.fetchImpl = options.fetch || globalThis.fetch;
+    this.pollIntervalMs = Number.isFinite(Number(options.pollIntervalMs)) ? Math.max(200, Number(options.pollIntervalMs)) : POLL_INTERVAL_MS;
+    this.state = "idle";
+    this.error = "";
+    this.user = null;
+    this.openedAt = 0;
+    this.generation = 0;
+    this.profileDir = "";
+    this.child = null;
+    this.cdp = null;
+    this.pollTimer = null;
+    this.closing = false;
+    this.disposed = false;
+  }
+  status() {
+    return {
+      ok: true,
+      state: this.state,
+      error: this.error,
+      user: this.user || null,
+      openedAt: this.openedAt
+    };
+  }
+  async start() {
+    if (this.disposed) {
+      throw new AccountError("ACCOUNT_DISPOSED", "\u63D2\u4EF6\u6B63\u5728\u5173\u95ED\uFF0C\u65E0\u6CD5\u6253\u5F00\u767B\u5F55\u6D4F\u89C8\u5668", 503);
+    }
+    if (["opening", "waiting", "confirming"].includes(this.state)) return this.status();
+    await this.closeBrowser(true);
+    this.state = "opening";
+    this.error = "";
+    this.user = null;
+    this.openedAt = Date.now();
+    if (!this.browserPath || !fs2.existsSync(this.browserPath)) {
+      this.state = "error";
+      this.error = "\u6CA1\u6709\u627E\u5230 Chrome \u6216 Edge\uFF0C\u8BF7\u5B89\u88C5\u6D4F\u89C8\u5668\u540E\u91CD\u8BD5";
+      throw new AccountError("BROWSER_NOT_FOUND", this.error, 503);
+    }
+    const generation = ++this.generation;
+    try {
+      fs2.mkdirSync(this.baseDir, { recursive: true });
+      this.profileDir = fs2.mkdtempSync(path2.join(this.baseDir, "login-browser-"));
+      const portFile = path2.join(this.profileDir, "DevToolsActivePort");
+      try {
+        fs2.rmSync(portFile, { force: true });
+      } catch {
+      }
+      const args = [
+        "--remote-debugging-port=0",
+        `--user-data-dir=${this.profileDir}`,
+        "--no-first-run",
+        "--no-default-browser-check",
+        "--window-size=1200,850",
+        `--app=${LOGIN_URL}`
+      ];
+      this.child = spawn(this.browserPath, args, { stdio: "ignore", windowsHide: false });
+      this.child.once("exit", () => this.handleBrowserExit(generation));
+      this.child.once("error", (error) => {
+        if (generation !== this.generation) return;
+        this.generation += 1;
+        this.state = "error";
+        this.error = `\u542F\u52A8\u767B\u5F55\u6D4F\u89C8\u5668\u5931\u8D25\uFF1A${error?.message || error}`;
+        this.stopPolling();
+        void this.closeBrowser(true);
+      });
+      void this.connectWhenReady(portFile, generation);
+    } catch (error) {
+      this.state = "error";
+      this.error = error?.message || "\u542F\u52A8\u767B\u5F55\u6D4F\u89C8\u5668\u5931\u8D25";
+      await this.closeBrowser(true);
+      throw new AccountError("BROWSER_START_FAILED", this.error, 502);
+    }
+    return this.status();
+  }
+  async connectWhenReady(portFile, generation) {
+    try {
+      const port = await this.waitForPort(portFile, generation);
+      if (!port) throw new Error("\u767B\u5F55\u6D4F\u89C8\u5668\u542F\u52A8\u8D85\u65F6");
+      if (generation !== this.generation || this.disposed) return;
+      const targets = await this.waitForTargets(port, generation);
+      const page = targets.find((target) => target.type === "page" && target.webSocketDebuggerUrl && /douyin\.com/i.test(target.url || "")) || targets.find((target) => target.type === "page" && target.webSocketDebuggerUrl);
+      if (!page) throw new Error("\u767B\u5F55\u6D4F\u89C8\u5668\u6CA1\u6709\u53EF\u7528\u7684\u9875\u9762");
+      const cdp = new CdpSocket(page.webSocketDebuggerUrl);
+      try {
+        await cdp.open();
+      } catch (error) {
+        cdp.close();
+        throw error;
+      }
+      if (generation !== this.generation || this.disposed) {
+        cdp.close();
+        return;
+      }
+      this.cdp = cdp;
+      await cdp.send("Network.enable");
+      await cdp.send("Page.enable").catch(() => {
+      });
+      if (!/douyin\.com/i.test(String(page.url || ""))) {
+        await cdp.send("Page.navigate", { url: LOGIN_URL }).catch(() => {
+        });
+      }
+      this.state = "waiting";
+      this.schedulePoll(generation);
+    } catch (error) {
+      if (generation !== this.generation || this.disposed) return;
+      this.state = "error";
+      this.error = error?.message || "\u8FDE\u63A5\u767B\u5F55\u6D4F\u89C8\u5668\u5931\u8D25";
+      this.stopPolling();
+      await this.closeBrowser(true);
+    }
+  }
+  async waitForPort(portFile, generation) {
+    const deadline = Date.now() + CONNECT_TIMEOUT_MS;
+    while (Date.now() < deadline) {
+      if (this.disposed || generation !== this.generation) return 0;
+      try {
+        if (fs2.existsSync(portFile)) {
+          const port = Number(String(fs2.readFileSync(portFile, "utf8")).trim().split(/\r?\n/)[0]);
+          if (Number.isInteger(port) && port > 0) return port;
+        }
+      } catch {
+      }
+      await sleep3(200);
+    }
+    return 0;
+  }
+  async waitForTargets(port, generation) {
+    const deadline = Date.now() + 1e4;
+    while (Date.now() < deadline) {
+      if (this.disposed || generation !== this.generation) return [];
+      try {
+        const response = await this.fetchImpl(`http://127.0.0.1:${port}/json/list`, {
+          signal: AbortSignal.timeout(2e3)
+        });
+        if (response.ok) {
+          const targets = await response.json();
+          if (Array.isArray(targets) && targets.some((target) => target.type === "page" && target.webSocketDebuggerUrl)) {
+            return targets;
+          }
+        }
+      } catch {
+      }
+      await sleep3(200);
+    }
+    return [];
+  }
+  schedulePoll(generation) {
+    if (this.pollTimer || this.disposed || generation !== this.generation) return;
+    this.pollTimer = setTimeout(() => {
+      this.pollTimer = null;
+      void this.pollOnce(generation);
+    }, this.pollIntervalMs);
+  }
+  stopPolling() {
+    if (this.pollTimer) {
+      clearTimeout(this.pollTimer);
+      this.pollTimer = null;
+    }
+  }
+  async pollOnce(generation) {
+    if (this.state !== "waiting" || generation !== this.generation || this.disposed || !this.cdp) return;
+    let cookies;
+    try {
+      const result = await this.cdp.send("Network.getAllCookies");
+      cookies = Array.isArray(result.cookies) ? result.cookies : [];
+    } catch {
+      this.schedulePoll(generation);
+      return;
+    }
+    const jar = cookiesToMap(cookies);
+    if (!jar.sessionid && !jar.sessionid_ss) {
+      this.schedulePoll(generation);
+      return;
+    }
+    this.state = "confirming";
+    try {
+      const user = await this.account.adoptCookies(jar);
+      if (generation !== this.generation || this.disposed) return;
+      if (!user) throw new AccountError("LOGIN_FAILED", "\u767B\u5F55\u5DF2\u68C0\u6D4B\u5230\uFF0C\u4F46\u8BFB\u53D6\u8D26\u53F7\u4FE1\u606F\u5931\u8D25\uFF0C\u8BF7\u91CD\u8BD5", 502);
+      this.user = user;
+      this.state = "confirmed";
+      this.error = "";
+      this.stopPolling();
+      await this.closeBrowser(true);
+    } catch (error) {
+      if (generation !== this.generation || this.disposed) return;
+      this.state = "error";
+      this.error = error?.message || "\u8BFB\u53D6\u767B\u5F55 Cookie \u5931\u8D25";
+      this.stopPolling();
+      await this.closeBrowser(true);
+    }
+  }
+  async cancel() {
+    this.generation += 1;
+    this.stopPolling();
+    await this.closeBrowser(true);
+    this.state = "idle";
+    this.error = "";
+    this.user = null;
+    this.openedAt = 0;
+    return this.status();
+  }
+  handleBrowserExit(generation) {
+    if (this.disposed || generation !== this.generation || this.closing) return;
+    this.generation += 1;
+    this.stopPolling();
+    this.cdp?.close();
+    this.cdp = null;
+    this.child = null;
+    if (this.state !== "confirmed" && this.state !== "error") {
+      this.state = "closed";
+      this.error = "";
+    }
+    this.cleanupProfile();
+  }
+  async closeBrowser(quiet = false) {
+    this.closing = true;
+    this.generation += 1;
+    this.stopPolling();
+    const cdp = this.cdp;
+    this.cdp = null;
+    if (cdp) {
+      try {
+        await cdp.send("Browser.close", {}, 1200);
+      } catch {
+      }
+      cdp.close();
+    }
+    const child = this.child;
+    this.child = null;
+    if (child && child.exitCode === null) {
+      const exited = new Promise((resolve) => child.once("exit", resolve));
+      await Promise.race([exited, sleep3(1800)]);
+      if (child.exitCode === null) {
+        try {
+          child.kill();
+        } catch {
+        }
+        await Promise.race([exited, sleep3(600)]);
+      }
+    }
+    this.cleanupProfile();
+    this.closing = false;
+    if (!quiet) {
+      this.state = "idle";
+      this.error = "";
+      this.user = null;
+    }
+  }
+  cleanupProfile() {
+    const dir = this.profileDir;
+    this.profileDir = "";
+    if (!dir) return;
+    try {
+      fs2.rmSync(dir, { recursive: true, force: true });
+    } catch {
+    }
+  }
+  dispose() {
+    this.disposed = true;
+    this.generation += 1;
+    this.stopPolling();
+    this.closing = true;
+    try {
+      this.cdp?.close();
+    } catch {
+    }
+    this.cdp = null;
+    try {
+      this.child?.kill();
+    } catch {
+    }
+    this.child = null;
+    this.cleanupProfile();
+    this.state = "idle";
+    this.error = "";
+    this.user = null;
+  }
+};
+function createBrowserLoginService(options = {}) {
+  return new BrowserLoginService(options);
+}
+
 // src/host/index.js
 var name = "dsh-dy-living";
 var inject = [];
@@ -8427,6 +8961,13 @@ function createRuntime(options = {}) {
     fetch: options.fetch,
     sessionPath: options.accountSessionPath,
     requestDelayMs: options.accountRequestDelayMs
+  });
+  const browserLogin = options.browserLogin || createBrowserLoginService({
+    account,
+    browserPath: options.browserPath,
+    baseDir: options.browserLoginBaseDir,
+    fetch: options.browserFetch,
+    pollIntervalMs: options.browserPollIntervalMs
   });
   const streamHeaders = () => ({ ...STREAM_HEADERS, ...extractor.cookieHeader() });
   function sendRouteError(res, error, fallbackCode = "UPSTREAM", fallbackMessage = "\u8BF7\u6C42\u5931\u8D25\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5") {
@@ -8731,6 +9272,26 @@ Output one short natural reply in English. No quotes or explanation.`;
       }
       return;
     }
+    if (method === "POST" && pathname === "/account/browser/start") {
+      try {
+        sendJson(res, 200, await browserLogin.start());
+      } catch (error) {
+        sendAccountError(res, error);
+      }
+      return;
+    }
+    if (method === "GET" && pathname === "/account/browser/status") {
+      sendJson(res, 200, browserLogin.status());
+      return;
+    }
+    if (method === "POST" && pathname === "/account/browser/cancel") {
+      try {
+        sendJson(res, 200, await browserLogin.cancel());
+      } catch (error) {
+        sendAccountError(res, error);
+      }
+      return;
+    }
     if (method === "POST" && pathname === "/account/qr/check") {
       let body;
       try {
@@ -8842,10 +9403,10 @@ Output one short natural reply in English. No quotes or explanation.`;
     }
     if (method === "GET" && pathname === "/category/rooms") {
       try {
-        const path2 = String(url.searchParams.get("path") || "");
+        const path3 = String(url.searchParams.get("path") || "");
         const offset = String(url.searchParams.get("offset") || "0");
         const count = Number(url.searchParams.get("count") || 15) || 15;
-        const data = await catalog.rooms(path2, { offset, count });
+        const data = await catalog.rooms(path3, { offset, count });
         sendJson(res, 200, { ok: true, ...data });
       } catch (error) {
         sendRouteError(res, error, "CATEGORY_UPSTREAM", "\u8BFB\u53D6\u5206\u7C7B\u76F4\u64AD\u95F4\u5931\u8D25\uFF0C\u8BF7\u7A0D\u540E\u518D\u8BD5");
@@ -8939,11 +9500,13 @@ Output one short natural reply in English. No quotes or explanation.`;
     danmaku,
     catalog,
     account,
+    browserLogin,
     handle,
     close() {
       try {
         danmaku.close();
       } finally {
+        browserLogin.dispose?.();
         catalog.clear();
         tickets.clear();
       }

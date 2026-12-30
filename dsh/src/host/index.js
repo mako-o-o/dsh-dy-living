@@ -13,6 +13,7 @@ import { TicketStore, handleFlvStream, handleHlsResource } from './tickets.js';
 import { DanmakuHub } from './danmaku.js';
 import { LiveCatalog } from './catalog.js';
 import { AccountError, createAccountService } from './account.js';
+import { createBrowserLoginService } from './browser-login.js';
 
 export const name = 'dsh-dy-living';
 export const inject = [];
@@ -92,6 +93,13 @@ export function createRuntime(options = {}) {
     fetch: options.fetch,
     sessionPath: options.accountSessionPath,
     requestDelayMs: options.accountRequestDelayMs,
+  });
+  const browserLogin = options.browserLogin || createBrowserLoginService({
+    account,
+    browserPath: options.browserPath,
+    baseDir: options.browserLoginBaseDir,
+    fetch: options.browserFetch,
+    pollIntervalMs: options.browserPollIntervalMs,
   });
   const streamHeaders = () => ({ ...STREAM_HEADERS, ...extractor.cookieHeader() });
 
@@ -417,6 +425,29 @@ export function createRuntime(options = {}) {
       return;
     }
 
+    if (method === 'POST' && pathname === '/account/browser/start') {
+      try {
+        sendJson(res, 200, await browserLogin.start());
+      } catch (error) {
+        sendAccountError(res, error);
+      }
+      return;
+    }
+
+    if (method === 'GET' && pathname === '/account/browser/status') {
+      sendJson(res, 200, browserLogin.status());
+      return;
+    }
+
+    if (method === 'POST' && pathname === '/account/browser/cancel') {
+      try {
+        sendJson(res, 200, await browserLogin.cancel());
+      } catch (error) {
+        sendAccountError(res, error);
+      }
+      return;
+    }
+
     if (method === 'POST' && pathname === '/account/qr/check') {
       let body;
       try {
@@ -633,11 +664,13 @@ export function createRuntime(options = {}) {
     danmaku,
     catalog,
     account,
+    browserLogin,
     handle,
     close() {
       try {
         danmaku.close();
       } finally {
+        browserLogin.dispose?.();
         catalog.clear();
         tickets.clear();
       }

@@ -11,6 +11,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { abogus, DEFAULT_ENV, getTtwidCookie, getVerifyFp } from 'abogus';
+import { BROWSER_UA } from './constants.js';
 
 export const ACCOUNT_UA = DEFAULT_ENV.userAgent;
 const APP_ID = '6383';
@@ -206,8 +207,9 @@ function normalizeLiveRoom(raw, fallback = {}) {
   const owner = parseOwner(raw.owner || raw.anchor || raw.author || raw.user) || null;
   const roomId = String(
     raw.web_rid || raw.webRid || raw.web_room_id || raw.room_id_str || raw.roomId
+    || fallback.roomId
     || raw.owner?.web_rid || raw.anchor?.web_rid || raw.id_str || raw.room_id
-    || fallback.roomId || '',
+    || '',
   ).trim();
   if (!/^\d{4,24}$/.test(roomId)) return null;
   const title = String(raw.title || raw.room_name || raw.roomname || raw.name || fallback.title || '').trim().slice(0, 160);
@@ -223,7 +225,7 @@ function normalizeLiveRoom(raw, fallback = {}) {
     avatar: owner?.avatar || firstUrl(raw.cover) || firstUrl(raw.cover_url) || '',
     viewerCount,
     status: status === null ? 2 : status,
-    live: status === null ? true : status === 2,
+    live: fallback.live === true ? true : (status === null ? true : status === 2),
   };
 }
 
@@ -234,6 +236,25 @@ function collectLiveRooms(value, out, seen, depth = 0) {
     return;
   }
   if (typeof value !== 'object') return;
+  // Followed-live feed items wrap the actual room in `room` and carry the
+  // public web_rid on the wrapper. The inner room's id_str is an internal
+  // room id, so use the wrapper's web_rid as the public room id.
+  if (value.room && typeof value.room === 'object') {
+    const normalized = normalizeLiveRoom(value.room, {
+      roomId: value.web_rid || value.webRid || '',
+      title: value.room.title,
+      nickname: value.room.owner?.nickname,
+      live: true,
+    });
+    if (normalized && !seen.has(normalized.roomId)) {
+      // This feed only returns followed rooms that are currently live. The
+      // wrapped room often reports status 0, so mark it live explicitly.
+      normalized.status = 2;
+      normalized.live = true;
+      seen.add(normalized.roomId);
+      out.push(normalized);
+    }
+  }
   if (value.owner || value.anchor || value.web_rid || value.webRid) {
     const normalized = normalizeLiveRoom(value);
     if (normalized && !seen.has(normalized.roomId)) {
@@ -245,7 +266,7 @@ function collectLiveRooms(value, out, seen, depth = 0) {
     }
   }
   // Only descend through likely wrappers/arrays, not arbitrary deep room metadata.
-  for (const key of ['data', 'room', 'rooms', 'room_info', 'roomInfo', 'room_list', 'roomList', 'list', 'lives', 'feeds', 'items']) {
+  for (const key of ['data', 'rooms', 'room_info', 'roomInfo', 'room_list', 'roomList', 'list', 'lives', 'feeds', 'items']) {
     if (value[key]) collectLiveRooms(value[key], out, seen, depth + 1);
   }
   if (Array.isArray(value.data)) collectLiveRooms(value.data, out, seen, depth + 1);
@@ -818,6 +839,29 @@ export class DouyinAccount {
     return { ok: true };
   }
 
+  /**
+   * Adopt a cookie jar captured from a real browser login and verify it with
+   * the profile endpoint. The browser owns HttpOnly cookies; this is the
+   * bridge that lets the Host use the same session for later API calls.
+   */
+  async adoptCookies(cookies) {
+    const map = {};
+    for (const [name, value] of Object.entries(cookies || {})) {
+      if (name && value !== undefined && value !== null) map[name] = String(value);
+    }
+    if (!map.sessionid && !map.sessionid_ss) {
+      throw new AccountError('NOT_LOGGED_IN', '浏览器中还没有检测到抖音登录态', 401);
+    }
+    this.jar = new CookieJar(map);
+    this.profile = null;
+    this.guestReady = false;
+    this.roomCache.clear();
+    const user = await this.refreshProfile(true);
+    if (!user) return null;
+    this.save();
+    return user;
+  }
+
   async fetchFollowingUsers() {
     if (!this.loggedIn) throw new AccountError('NOT_LOGGED_IN', '请先扫码登录抖音账号', 401);
     const profile = await this.refreshProfile();
@@ -825,7 +869,9 @@ export class DouyinAccount {
     const users = [];
     let offset = 0;
     let maxTime = 0;
-    for (let page = 0; page < 4; page += 1) {
+    // The endpoint currently returns 20 rows per page even when count=50.
+    // Keep paging until has_more is false (or a generous safety limit).
+    for (let page = 0; page < 50; page += 1) {
       const params = this.baseParams({
         user_id: profile.uid,
         sec_user_id: profile.secUid,
@@ -873,7 +919,8 @@ export class DouyinAccount {
         }
       }
       if (!json.has_more || rows.length === 0) break;
-      offset += rows.length;
+      const nextOffset = Number(json.offset);
+      offset = Number.isFinite(nextOffset) && nextOffset > offset ? nextOffset : offset + rows.length;
       maxTime = Number(json.min_time || json.next_max_time || maxTime) || maxTime;
     }
     return users;
@@ -922,12 +969,58 @@ export class DouyinAccount {
     const cached = this.roomCache.get(id);
     if (cached && Date.now() - cached.fetchedAt < 5 * 60 * 1000) return cached;
     await this.throttle();
+    await this.ensureMainJar().catch(() => {});
+    const ttwid = this.jar.get('ttwid') || '';
+    const liveHeaders = {
+      'User-Agent': BROWSER_UA,
+      Accept: 'application/json, text/plain, */*',
+      'Accept-Language': 'zh-CN,zh;q=0.9,en;q=0.8',
+      Referer: 'https://live.douyin.com/',
+      ...(ttwid ? { Cookie: `ttwid=${ttwid}` } : {}),
+    };
+    const params = new URLSearchParams({
+      aid: '6383',
+      app_name: 'douyin_web',
+      live_id: '1',
+      device_platform: 'web',
+      language: 'zh-CN',
+      browser_language: 'zh-CN',
+      browser_platform: 'Win32',
+      browser_name: 'Chrome',
+      browser_version: '131.0.0.0',
+      web_rid: id,
+    });
+    try {
+      const response = await this.fetchImpl(`https://live.douyin.com/webcast/room/web/enter/?${params}`, {
+        headers: liveHeaders,
+        signal: AbortSignal.timeout(20000),
+      });
+      if (response.ok) {
+        const text = await response.text();
+        let json = null;
+        try { json = JSON.parse(text); } catch { json = null; }
+        const data = json?.data;
+        const roomInfo = Array.isArray(data?.data) ? data.data[0] : (data?.room_info || data?.roomInfo || null);
+        const internalRoomId = String(roomInfo?.id_str || '');
+        const owner = parseOwner(roomInfo?.owner || data?.anchor || null);
+        if (internalRoomId || owner) {
+          const result = { webRid: id, internalRoomId, owner, fetchedAt: Date.now() };
+          this.roomCache.set(id, result);
+          return result;
+        }
+      }
+    } catch {
+      /* fall back to the room page below */
+    }
+    // Page fallback (kept for older room layouts). Use only ttwid for the
+    // live host: the full logged-in jar can make the page return an empty
+    // roomStore.
     let html = '';
     try {
       const response = await this.fetchImpl(`https://live.douyin.com/${id}`, {
         headers: {
-          'User-Agent': ACCOUNT_UA,
-          Cookie: this.jar.toString(),
+          'User-Agent': BROWSER_UA,
+          Cookie: ttwid ? `ttwid=${ttwid}` : '',
           Referer: 'https://live.douyin.com/',
           Accept: 'text/html,application/xhtml+xml',
         },

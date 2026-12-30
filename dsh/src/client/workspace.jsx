@@ -658,7 +658,15 @@ export function DanmakuPanel({ store, state, c, compact = false }) {
             <Icon name={paused ? 'play' : 'pause'} size={14} />
           </button>
           {status === 'error' ? (
-            <button type="button" className="dv-dm-retry" onClick={() => store.retryDanmaku()}>{c.dmRetry}</button>
+            <button
+              type="button"
+              className="dv-dm-iconbtn dv-dm-retry-icon"
+              aria-label={c.dmRetry}
+              title={c.dmRetry}
+              onClick={() => store.retryDanmaku()}
+            >
+              <Icon name="retry" size={14} />
+            </button>
           ) : null}
         </div>
       </div>
@@ -750,7 +758,9 @@ export function DanmakuPanel({ store, state, c, compact = false }) {
             className="dv-reply-input"
             value={reply.draft}
             onChange={(event) => store.setReplyDraft(event.target.value)}
-            placeholder={state.account.user ? c.replyPlaceholder : c.replyNeedLogin}
+            placeholder={!state.account.user
+              ? c.replyNeedLogin
+              : (state.danmaku.status === 'connected' ? c.replyPlaceholder : c.replyNeedDanmaku)}
             aria-label={c.replyInputAria}
             autoComplete="off"
             enterKeyHint="send"
@@ -782,10 +792,70 @@ export function DanmakuPanel({ store, state, c, compact = false }) {
   );
 }
 
+function ReplyFlowView({ flow, c }) {
+  const running = flow.status === 'running';
+  const failed = flow.status === 'error';
+  const modelDetail = [flow.provider, flow.model].filter(Boolean).join(' · ');
+  let statusNode = (
+    <>
+      <span className="dv-check-mini"><Icon name="check" size={9} /></span>
+      <span>{c.replyFlowDone}</span>
+    </>
+  );
+  if (running) {
+    statusNode = (
+      <>
+        <span className="dv-spinner" />
+        <span>{c.replyFlowRunning}</span>
+      </>
+    );
+  } else if (failed) {
+    statusNode = <span>{c.replyFlowFailed}</span>;
+  }
+  return (
+    <div className="dv-turn dv-reply-flow" data-status={flow.status}>
+      <div className="dv-user-msg dv-reply-flow-question">
+        <span className="dv-reply-flow-who">{flow.userName || c.replyFlowViewer}</span>
+        <span className="dv-reply-flow-text">{flow.question}</span>
+      </div>
+      <div className="dv-process">
+        <div className="dv-proc-row">
+          <span className="dv-proc-lead"><Icon name="sparkles" size={14} /></span>
+          <span className="dv-proc-title">{c.replyFlowBadge}</span>
+          {modelDetail ? <span className="dv-proc-detail" title={modelDetail}>{modelDetail}</span> : null}
+          <span className={`dv-proc-status${failed ? ' is-error' : ''}`}>{statusNode}</span>
+        </div>
+      </div>
+      {flow.answer ? <div className="dv-assistant dv-reply-flow-answer">{flow.answer}</div> : null}
+      {failed ? (
+        <div className="dv-analysis-error" role="alert">{flow.error || c.replySuggestFailed}</div>
+      ) : null}
+      {flow.sendError ? (
+        <div className="dv-analysis-error" role="alert">{flow.sendError}</div>
+      ) : null}
+      {flow.answer ? (
+        <>
+          {!failed && !running ? (
+            <div className="dv-analysis-note">{flow.sent ? c.replyFlowSent : c.replyFlowFilled}</div>
+          ) : null}
+          <div className="dv-msg-actions">
+            <CopyButton text={flow.answer} c={c} />
+          </div>
+        </>
+      ) : null}
+    </div>
+  );
+}
+
 function AccountModal({ store, state, c, onClose }) {
   const { useEffect, useState } = React;
+  // The QR flow is kept in the code but its entry is hidden. The default
+  // login path is the dedicated browser window that saves the full cookie jar.
+  const SHOW_QR_LOGIN = false;
   const account = state.account;
   const qr = account.qr;
+  const browser = account.browserLogin || { status: 'idle', error: '', openedAt: 0 };
+  const browserBusy = browser.status === 'opening' || browser.status === 'waiting' || browser.status === 'confirming';
   const user = account.user;
   const loggedIn = account.status === 'loggedIn' && Boolean(user);
   const [smsCode, setSmsCode] = useState('');
@@ -951,7 +1021,7 @@ function AccountModal({ store, state, c, onClose }) {
                   <div className="dv-account-empty">{c.accountFollowingNoUsers}</div>
                 ) : (
                   <div className="dv-account-user-list">
-                    {account.followingUsers.slice(0, 100).map((item) => (
+                    {account.followingUsers.map((item) => (
                       <span key={item.secUid || item.uid} className="dv-account-user" title={item.nickname || item.uniqueId || item.uid}>
                         {item.avatar ? (
                           <img className="dv-account-user-avatar" src={item.avatar} alt="" referrerPolicy="no-referrer" />
@@ -973,7 +1043,8 @@ function AccountModal({ store, state, c, onClose }) {
               <p className="dv-account-risk"><Icon name="think" size={14} />{c.accountRisk}</p>
               {account.status === 'loading' ? (
                 <div className="dv-account-empty"><span className="dv-spinner" /> {c.accountChecking}</div>
-              ) : !qr ? (
+              ) : SHOW_QR_LOGIN ? (
+                !qr ? (
                 <button
                   type="button"
                   className="dv-btn primary dv-account-login"
@@ -982,7 +1053,7 @@ function AccountModal({ store, state, c, onClose }) {
                   <Icon name="qrcode" size={16} />
                   {c.accountLogin}
                 </button>
-              ) : (
+                ) : (
                 <div className="dv-account-qr-wrap">
                   {qr.dataUrl ? (
                     <img className="dv-account-qr" src={qr.dataUrl} alt={c.accountLogin} />
@@ -1031,6 +1102,40 @@ function AccountModal({ store, state, c, onClose }) {
                       {c.accountRefreshQr}
                     </button>
                   ) : null}
+                </div>
+                )
+              ) : (
+                <div className="dv-account-browser-wrap">
+                  {browserBusy ? (
+                    <>
+                      <div className="dv-account-qr-loading"><span className="dv-spinner" /></div>
+                      <div className="dv-account-qr-label">
+                        {browser.status === 'opening' ? c.accountBrowserOpening : c.accountBrowserWaiting}
+                      </div>
+                      {browser.error ? <div className="dv-account-error">{browser.error}</div> : null}
+                      <button
+                        type="button"
+                        className="dv-btn subtle"
+                        onClick={() => void store.cancelBrowserLogin()}
+                      >
+                        {c.accountBrowserCancel}
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      {browser.status === 'closed' ? <div className="dv-account-error">{c.accountBrowserClosed}</div> : null}
+                      {browser.status === 'error' && browser.error ? <div className="dv-account-error">{browser.error}</div> : null}
+                      <button
+                        type="button"
+                        className="dv-btn primary dv-account-login"
+                        onClick={() => void store.startBrowserLogin()}
+                      >
+                        <Icon name="external" size={16} />
+                        {c.accountBrowserLogin}
+                      </button>
+                      <p className="dv-account-browser-hint">{c.accountBrowserHint}</p>
+                    </>
+                  )}
                 </div>
               )}
             </>
@@ -1274,7 +1379,7 @@ export function DyLivingWorkspace({ store }) {
       stickToBottomRef.current = true;
     }
     if (stickToBottomRef.current) scroll.scrollTop = scroll.scrollHeight;
-  }, [state.turns, state.analysis?.answer, state.analysis?.status, state.analysis?.startedAt]);
+  }, [state.turns, state.replyFlows, state.analysis?.answer, state.analysis?.status, state.analysis?.startedAt]);
 
   const handleTranscriptScroll = () => {
     const scroll = transcriptRef.current;
@@ -1342,6 +1447,10 @@ export function DyLivingWorkspace({ store }) {
   };
   const closeAccount = () => {
     store.cancelQrLogin();
+    const browserStatus = state.account.browserLogin?.status;
+    if (browserStatus === 'opening' || browserStatus === 'waiting' || browserStatus === 'confirming') {
+      void store.cancelBrowserLogin();
+    }
     setAccountOpen(false);
   };
 
@@ -1403,6 +1512,12 @@ export function DyLivingWorkspace({ store }) {
                   <React.Fragment key={turn.id}>
                     <TurnView turn={turn} store={store} c={c} />
                     {index < state.turns.length - 1 ? <div className="dv-turn-gap" /> : null}
+                  </React.Fragment>
+                ))}
+                {state.replyFlows.map((flow, index) => (
+                  <React.Fragment key={flow.id}>
+                    {state.turns.length > 0 || index > 0 ? <div className="dv-turn-gap" /> : null}
+                    <ReplyFlowView flow={flow} c={c} />
                   </React.Fragment>
                 ))}
                 {state.analysis ? <AnalysisTurn store={store} state={state} c={c} /> : null}

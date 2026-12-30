@@ -328,15 +328,59 @@ await test('AI suggestion fills the reply draft without sending, then manual sen
     assert.equal(reply.targetId, 'm1');
     assert.equal(reply.busyId, '');
     assert.equal(reply.sending, false);
+    assert.equal(reply.flowId, 'rf1');
     assert.equal(replyBody, null);
+    const flows = store.getState().replyFlows;
+    assert.equal(flows.length, 1);
+    assert.equal(flows[0].userName, '观众甲');
+    assert.equal(flows[0].question, '讲得真好');
+    assert.equal(flows[0].answer, '谢谢支持');
+    assert.equal(flows[0].status, 'done');
+    assert.equal(flows[0].sent, false);
 
+    store.getState().danmaku.status = 'connected';
     const sent = await store.sendReply(room.roomId);
     assert.equal(sent.ok, true);
     reply = store.getState().reply;
     assert.equal(reply.draft, '');
     assert.equal(reply.sending, false);
     assert.equal(reply.notice, '回复已发送');
+    assert.equal(reply.flowId, '');
+    assert.equal(store.getState().replyFlows[0].sent, true);
+    assert.equal(store.getState().replyFlows[0].answer, '@观众甲 谢谢支持');
     assert.deepEqual(replyBody, { roomId: room.roomId, content: '@观众甲 谢谢支持' });
+    assert.equal(store.getState().danmaku.messages.length, 0);
+  } finally {
+    store.dispose();
+    restore();
+  }
+});
+
+await test('reply send is blocked while danmaku is disconnected', async () => {
+  globalThis.localStorage = makeStorage(emptyRooms);
+  let calls = 0;
+  const restore = mockApi({
+    '/account/status': { ok: true, loggedIn: true, user: loggedInUser },
+    '/account/following': { ok: true, users: [], liveRooms: [], fetchedAt: 1 },
+    '/reply/suggest': { ok: true, text: '谢谢支持' },
+    '/account/reply': () => {
+      calls += 1;
+      return { ok: true };
+    },
+  });
+  const store = createStore();
+  try {
+    await store.initAccount();
+    await store.suggestReply({ id: 'm1', content: '讲得真好', user: { name: '观众甲' } });
+    store.getState().danmaku.status = 'reconnecting';
+    const result = await store.sendReply(room.roomId);
+    assert.equal(result.ok, false);
+    assert.equal(result.code, 'DANMAKU_DISCONNECTED');
+    assert.equal(calls, 0);
+    assert.match(store.getState().reply.error, /重连/);
+    assert.equal(store.getState().reply.draft, '@观众甲 谢谢支持');
+    assert.equal(store.getState().replyFlows[0].sent, false);
+    assert.match(store.getState().replyFlows[0].sendError, /重连/);
   } finally {
     store.dispose();
     restore();
@@ -410,6 +454,49 @@ await test('follow toggles update followed users and live rooms locally', async 
     assert.equal(account.followingLive.length, 0);
     assert.equal(store.isFollowing('anchor'), false);
     assert.equal(actions[1].action, 'unfollow');
+  } finally {
+    store.dispose();
+    restore();
+  }
+});
+
+await test('browser login polls to confirmation and switches to logged in', async () => {
+  globalThis.localStorage = makeStorage(emptyRooms);
+  const restore = mockApi({
+    '/account/browser/start': { ok: true, state: 'opening', error: '', openedAt: 1 },
+    '/account/browser/status': { ok: true, state: 'confirmed', error: '', user: loggedInUser, openedAt: 1 },
+    '/account/browser/cancel': { ok: true, state: 'idle', error: '', user: null, openedAt: 0 },
+    '/account/following': { ok: true, users: [], liveRooms: [], fetchedAt: 9 },
+  });
+  const store = createStore();
+  try {
+    await store.startBrowserLogin();
+    assert.equal(store.getState().account.browserLogin.status, 'opening');
+    await store.pollBrowserLogin();
+    const account = store.getState().account;
+    assert.equal(account.status, 'loggedIn');
+    assert.equal(account.user.secUid, 'me');
+    assert.equal(account.browserLogin.status, 'confirmed');
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    assert.equal(store.getState().account.followingLoadedAt, 9);
+  } finally {
+    store.dispose();
+    restore();
+  }
+});
+
+await test('browser login can be cancelled and returns to idle', async () => {
+  globalThis.localStorage = makeStorage(emptyRooms);
+  const restore = mockApi({
+    '/account/browser/start': { ok: true, state: 'waiting', error: '', openedAt: 2 },
+    '/account/browser/cancel': { ok: true, state: 'idle', error: '', user: null, openedAt: 0 },
+  });
+  const store = createStore();
+  try {
+    await store.startBrowserLogin();
+    assert.equal(store.getState().account.browserLogin.status, 'waiting');
+    await store.cancelBrowserLogin();
+    assert.equal(store.getState().account.browserLogin.status, 'idle');
   } finally {
     store.dispose();
     restore();

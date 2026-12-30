@@ -69,18 +69,20 @@ Watch Douyin live streams inside DeepSeek Harness (DSH). Each stream is treated 
 
 ## Douyin account and follows
 
-- The account button at the top-right opens the **Douyin account** dialog. When logged out, choose **Scan to log in**, scan with the Douyin app and confirm on the phone. If the account triggers SMS verification, the dialog asks for the SMS code and can resend it.
+- The account button at the top-right opens the **Douyin account** dialog. When logged out, choose **Open browser login**. The plugin launches a dedicated Chrome / Edge window (`--app` mode) with a temporary profile and opens `https://www.douyin.com/`; log in normally on the official page.
+- After login, the Host reads the complete cookie jar (including the HttpOnly `sessionid`) over CDP, verifies it with the account profile endpoint, saves it locally, and then closes the login window and removes the temporary profile. The QR login routes and UI code are kept but their entry is hidden.
+- Why a separate Chrome / Edge window instead of DSH's built-in webview: DSH webview guests are sandboxed and cannot read HttpOnly cookies such as `sessionid`. The dedicated browser window provides the full cookie jar, and later API calls keep using the saved cookies. The window requires Chrome or Edge on the machine; set `DOUYIN_LOGIN_BROWSER` to point at a specific executable.
 - The login cookie is stored only on this machine in `~/.dsh/dy-living/account.json` (mode 0600; `DSH_HOME` can override the directory). It is never returned to the browser UI. The dialog only shows nickname, avatar, UID and follow data.
 - After login, the dialog lists followed creators and followed rooms that are live; clicking a live room opens it. Follows can be refreshed and the account logged out from the same dialog.
 - A follow button appears in the current room's top bar: **Follow creator** or **Unfollow**. Clicking it while logged out opens the account dialog.
 - The workspace favorites bar, empty-state favorites bar and sidebar favorites section merge **favorite rooms** with **followed live rooms**, de-duplicated by room ID. A room that is both favorited and followed appears once, with the favorite taking priority and a **Followed** tag.
-- These features use Douyin's web passport login and web endpoints, not the Douyin Open Platform OAuth application API. They may trigger security checks, rate limits or risk control; use them manually and sparingly on your own account.
+- These features use Douyin's browser login and web endpoints, not the Douyin Open Platform OAuth application API. They may trigger security checks, rate limits or risk control; use them manually and sparingly on your own account.
 
 ## Danmaku replies
 
-- Every chat message has a small sparkle **AI reply** button. Clicking it asks the Host to generate a short reply with DSH's current default model and inserts it into the reply box at the bottom. It is **not sent automatically**; review it and click Send or press Enter.
+- Every chat message has a small sparkle **AI reply** button. Clicking it asks the Host to generate a short reply with DSH's current default model and inserts it into the reply box at the bottom. It is **not sent automatically**; review it and click Send or press Enter. The left transcript also shows a question-and-answer flow: the viewer comment, the suggested reply, and whether it is generating / ready / sent / failed; the suggestion can be copied.
 - The reply box also supports manual text and an `@` button that inserts a nickname from recent chat viewers. `@name` is currently sent as plain text, not a native Douyin mention entity, so the platform may not render it as a clickable mention.
-- Sending requires a Douyin login; when logged out the input placeholder asks you to log in. A successful send clears the draft and shows a notice; failures show the reason. The Host limits a reply to 100 characters and about one send every 2 seconds.
+- Sending requires both a Douyin login and a connected danmaku stream. When logged out the input placeholder asks you to log in; when danmaku is disconnected it asks you to reconnect, and clicking Send is blocked with a reconnect message. A successful send clears the draft and shows a notice; the plugin does not fake a local danmaku echo and waits for the live danmaku stream to echo your message. Failures show the reason. The Host limits a reply to 100 characters and about one send every 2 seconds.
 - AI suggestions only generate text and never create or modify a DSH conversation. Nothing is posted to the live room until the user clicks Send.
 
 ## Settings
@@ -106,7 +108,8 @@ The Host half (`host/index.js`) loads with the DSH plugin and registers routes u
 
 - `POST /dsh-dy-living/extract`
 - `POST /dsh-dy-living/analyze`: analyzes danmaku with DSH's default model and streams SSE (`meta` / `delta` / `done` / `error`); no session is created or modified.
-- `GET /dsh-dy-living/account/status`, `POST /account/qr`, `/account/qr/check`, `/account/qr/sms/send`, `/account/qr/sms/verify`, `/account/logout`: account login, QR polling and SMS verification.
+- `GET /dsh-dy-living/account/status`, `POST /account/browser/start`, `GET /account/browser/status`, `POST /account/browser/cancel`: browser login, status polling and closing the login window.
+- `POST /account/logout`: log out and clear the local session. The QR routes (`/account/qr`, `/account/qr/check`, `/account/qr/sms/send`, `/account/qr/sms/verify`) remain in the code but their front-end entry is hidden.
 - `GET /dsh-dy-living/account/following`: followed creators and followed rooms that are live.
 - `POST /dsh-dy-living/account/follow`, `POST /account/reply`: follow/unfollow a creator and send one live-room reply.
 - `POST /dsh-dy-living/reply/suggest`: generate a reply suggestion with DSH's default model (does not send).
@@ -122,7 +125,7 @@ Disabling or uninstalling the plugin removes the routes and closes stream/danmak
 
 ## Privacy
 
-- Watching, danmaku, export and AI analysis do not require login; only follows and replies require a Douyin account. After QR login, the cookie is stored on this machine in `~/.dsh/dy-living/account.json` (mode 0600; `DSH_HOME` can override the directory) and is never sent to the browser UI or a third party.
+- Watching, danmaku, export and AI analysis do not require login; only follows and replies require a Douyin account. After browser login, the cookie is stored on this machine in `~/.dsh/dy-living/account.json` (mode 0600; `DSH_HOME` can override the directory) and is never sent to the browser UI or a third party. The login window uses a temporary browser profile that is removed after closing.
 - Temporary session values (such as `ttwid`) also stay in Host memory. Account features use unofficial Douyin web endpoints and may trigger security checks, rate limits or risk control; use them manually and sparingly.
 - Only Douyin live-related hosts are contacted by the Host; the browser only talks to DSH's `/dsh-dy-living` routes.
 - Search requests a public search index (Bing) and optionally DSH's web search service, then verifies candidates with Douyin's official room API. No Douyin account is needed or stored.
@@ -136,9 +139,9 @@ Disabling or uninstalling the plugin removes the routes and closes stream/danmak
 - Retry danmaku from its panel if it goes offline.
 - **No search result for a nickname**: Douyin's guest search requires login, so the plugin relies on a public index plus official verification. Try the full nickname, confirm the streamer is live, or enter the room number directly.
 - **AI analysis fails or stops**: the reason appears in the analysis card in the room's left column (for example, no default model, missing API key, rate limit or network timeout). Configure a default model in DSH Models and click **Analyze again**; playback and danmaku export are unaffected.
-- **QR login fails / QR code expires**: refresh the QR code and retry; enter the SMS code if verification is requested. Frequent logins or network problems may trigger risk control.
+- **Browser login fails**: confirm Chrome or Edge is installed, or set `DOUYIN_LOGIN_BROWSER` to the browser executable. If the login window is closed manually, the plugin reports that no login was detected. If it still reports logged out after login, reopen browser login and confirm the window is on `www.douyin.com` and shows the logged-in account.
 - **Follow or reply fails**: confirm the account is still logged in; if security verification or risk control is reported, wait and retry rather than clicking repeatedly. If the follow button is unavailable or the creator identity is missing, re-enter the live room.
 - **No right-sidebar button**: confirm the DSH build includes the right-sidebar services (0.4.0-rc.1 does). The button hides itself when unavailable; the workspace and other features remain usable.
 - If the entry disappeared, change Entry position from the workspace gear or DSH Settings.
-- Douyin's live and account endpoints, signatures and lines are third-party and can change; extraction, danmaku or account actions may break until the plugin is updated. Account features are not Douyin Open Platform OAuth and carry risk-control risk; `@` is plain text and is not guaranteed to render as a native mention.
+- Douyin's live and account endpoints, signatures and lines are third-party and can change; extraction, danmaku or account actions may break until the plugin is updated. Account features are not Douyin Open Platform OAuth and carry risk-control risk; `@` is plain text and is not guaranteed to render as a native mention. Browser login requires Chrome or Edge and opens a dedicated plugin-managed window, not a webview embedded in the workspace panel.
 - Nickname search depends on public index coverage and is not guaranteed for every streamer. Right-sidebar and conversation integration depend on the matching DSH client services.

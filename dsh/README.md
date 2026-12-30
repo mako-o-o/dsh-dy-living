@@ -14,8 +14,8 @@ DSH 插件：在 DeepSeek Harness 里看抖音直播。把直播间当作一轮�
 - 发现直播：从抖音直播官网分类拉取各分类当前正在直播的房间（不加载预览图），支持子分类与“查看更多直播间”
 - 按主播昵称搜索：公开搜索索引只用来定位候选直播间链接，是否开播由官方直播间接口确认；例如搜索“与辉同行”
 - 收藏房间：星标收藏、工作台收藏栏（始终显示，没有收藏时给提示）、房间菜单里的收藏星标和右侧栏收藏区；收藏房间显示开播 / 未开播状态，每 30 秒自动刷新。收藏变更会立即写入本地存储，并通过 `storage` 事件在同源窗口/标签页之间同步。底部房间胶囊里，当前房间的 ❌ 只关闭直播并保留房间/收藏；删除已保存房间请到设置页点垃圾桶。收藏栏会合并「已关注且正在直播」的房间并按房间号去重，收藏优先
-- 抖音账号：顶栏账号按钮打开弹窗，用抖音 App 扫码登录，支持短信二次验证；登录态（Cookie）只保存在本机 `~/.dsh/dy-living/account.json`（`DSH_HOME` 可覆盖），不会发给浏览器界面。登录后可查看关注的主播和正在直播的关注房间，并在当前直播间顶栏关注 / 取消关注主播
-- 弹幕回复：每条聊天弹幕后有小星芒按钮，点击调用 DSH 默认模型生成一条简短回复，填入弹幕底部输入框；确认后手动发送。底部支持手动输入、`@` 选择最近弹幕观众，以及回车发送。`@` 目前作为纯文本内容发送，不等同抖音原生提及实体
+- 抖音账号：顶栏账号按钮打开弹窗，点「打开浏览器登录」会启动一个独立的 Chrome / Edge 登录窗口访问抖音官网；在窗口里登录后，插件读取完整 Cookie（含 HttpOnly）并保存到本机 `~/.dsh/dy-living/account.json`（`DSH_HOME` 可覆盖），随后自动关闭登录窗口。二维码登录的接口和界面代码保留，但入口已隐藏。登录后可查看关注的主播和正在直播的关注房间，并在当前直播间顶栏关注 / 取消关注主播
+- 弹幕回复：每条聊天弹幕后有小星芒按钮，点击调用 DSH 默认模型生成一条简短回复，填入弹幕底部输入框，同时在左侧按“观众弹幕 → AI 回复建议”展示一问一答流程（生成中 / 已生成 / 已发送 / 失败）。确认后手动发送；弹幕未连接时会拦截发送并提示先重连，不会在本地伪造弹幕回显。底部支持手动输入、`@` 选择最近弹幕观众，以及回车发送。`@` 目前作为纯文本内容发送，不等同抖音原生提及实体
 - 右侧栏：在 DSH 右侧栏打开 `dyLiving`，一边和 DSH 对话一边看直播和弹幕；可一键切回工作台，仅声音时在侧栏内显示恢复卡片；侧栏始终有带标题的收藏区
 - 读取直播间当前可用的画质档位（原画 / 超清 / 高清 / 标清 / 流畅，以实际返回为准），优先 FLV，其次 HLS
 - 实时弹幕（聊天消息 + 最近进入提示），支持跟随最新、暂停滚动、回到最新和断线重试
@@ -31,7 +31,9 @@ DSH 插件：在 DeepSeek Harness 里看抖音直播。把直播间当作一轮�
 
 在 DSH 0.4.0-rc.1 系列（< 0.5.0）中，用 DSH 的插件管理安装本目录（`dsh-dyLiving/dsh`）作为本地 bundle，或把本目录打包后安装。安装完成后默认在左侧插件菜单出现 **dyLiving**。
 
-也可以从 npm 安装：`dsh plugin --profile desktop add dsh-dy-living`（当前版本 `0.3.0`），安装后重启 DSH。
+也可以从 npm 安装：`dsh plugin --profile desktop add dsh-dy-living`（当前版本 `0.3.1`），安装后重启 DSH。
+
+浏览器登录需要本机安装 Chrome 或 Edge（找不到时会提示；可用环境变量 `DOUYIN_LOGIN_BROWSER` 指定浏览器可执行文件路径）。
 
 DSH 的界面通过插件自己的 `client.js` 加载；Host 路由直接注册在 DSH Web 服务器下。**不需要 Python，也不需要单独启动任何后端服务或端口**，只需要运行 DSH。
 
@@ -51,7 +53,7 @@ npm test
 - `npm run build` 用 esbuild 生成两个产物：
   - `host/index.js`：Host 半部（ESM，供 DSH 加载）
   - `client.js`：Client 半部（IIFE，供 DSH 的 `window.__ModuleLoader__.load` 加载）
-- `npm test` 运行 57 项离线测试（`tests/test-host.mjs` 20 项、`tests/test-analysis.mjs` 4 项、`tests/test-analyze.mjs` 8 项、`tests/test-store.mjs` 12 项、`tests/test-account.mjs` 13 项，不访问抖音），覆盖路由、票据、HLS 改写、分类解析、搜索文本解析、错误映射、弹幕分析提示词、内嵌分析 SSE 流、收藏持久化/旧实例不覆盖新状态/跨窗口同步/关闭直播保留收藏/返回工作台，以及账号路由、扫码轮询、关注切换、AI 回复建议、手动发送与账号服务请求签名。
+- `npm test` 运行 66 项离线测试（`tests/test-host.mjs` 20 项、`tests/test-analysis.mjs` 4 项、`tests/test-analyze.mjs` 8 项、`tests/test-store.mjs` 15 项、`tests/test-account.mjs` 19 项，不访问抖音），覆盖路由、票据、HLS 改写、分类解析、搜索文本解析、错误映射、弹幕分析提示词、内嵌分析 SSE 流、收藏持久化/旧实例不覆盖新状态/跨窗口同步/关闭直播保留收藏/返回工作台，以及账号路由、浏览器登录、扫码轮询、关注分页、关注直播解析、直播间信息解析、关注切换、AI 回复建议、弹幕断开拦截、手动发送与账号服务请求签名。
 - 联网冒烟脚本：
   - `node tests/probe-host.mjs <房间号> extract`：检查提取接口
   - `node tests/probe-streams.mjs <房间号>`：检查 FLV 首包和 HLS 代理
@@ -66,7 +68,8 @@ src/host/
   catalog.js     官网分类、分类直播间、公开索引搜索、房间开播状态探测
   tickets.js     短期媒体票据 + FLV/HLS 代理（HLS 清单改写子票据）
   danmaku.js     HTTP 长轮询 Webcast 弹幕 + SSE 广播
-  account.js     抖音网页版扫码登录、Cookie 持久化、关注列表与关注/取关、直播间回复
+  account.js     抖音网页版登录态、Cookie 持久化、关注列表与关注/取关、直播间回复
+  browser-login.js 启动专用 Chrome / Edge 登录窗口，通过 CDP 读取完整 Cookie
   index.js       DSH Host 入口，注册 /dsh-dy-living 路由
 src/client/
   index.jsx      DSH Client 入口：主面板、常驻播放器、设置、右侧栏注册
@@ -93,8 +96,8 @@ src/client/
 - **Host**：在 `ctx.inject(['webServer'])` 内用 `webServer.register({ kind: 'prefix', path: '/dsh-dy-living' })` 注册路由；effect 释放时同时注销路由并关闭所有弹幕/流连接。
 - **媒体安全**：浏览器只拿短期票据（约 2 小时，最多 800 条），代理只访问白名单媒体域名；HLS 清单中的子地址会被改写成新的子票据，并支持抖音 CDN 将主域名包在裸 IP 路径里的形式。
 - **弹幕**：每个房间一个 Host 侧上游 HTTP 长轮询（`/webcast/im/fetch/`；抖音 WS 通道当前需要额外签名/设备校验，不可用），解码 protobuf 后仅保留聊天与进入消息，通过 SSE 批量发给本地客户端。上游连接在无本地客户端 15 秒后释放。
-- **账号与关注**：`account.js` 使用抖音网页版 passport 扫码登录，登录 Cookie 写入本机文件（权限 0600）；关注列表与关注直播 feed 通过网页接口读取，关注/取关与直播间回复是显式、低频的写操作。非官方接口可能触发安全验证或风控。
-- **AI 回复建议**：`POST /reply/suggest` 使用 DSH 当前默认模型生成短回复，返回给 Client 填入输入框；不会自动发送，也不会创建或修改任何 DSH 会话。只有用户点击发送按钮或回车后才会调用 `/account/reply`。
+- **账号与关注**：`browser-login.js` 启动一个使用临时 profile 的专用 Chrome / Edge 窗口（`--app` 模式）打开抖音官网，用户在其中正常登录；Host 通过 CDP `Network.getAllCookies` 读取含 HttpOnly 的完整 Cookie，交给 `account.js` 验证并写入本机文件（权限 0600），随后关闭窗口并清理临时 profile。关注列表与关注直播 feed 通过网页接口读取，关注/取关与直播间回复是显式、低频的写操作。非官方接口可能触发安全验证或风控。
+- **AI 回复建议**：`POST /reply/suggest` 使用 DSH 当前默认模型生成短回复，返回给 Client 填入输入框，并在左侧记录一条“观众弹幕 → AI 回复建议”流程；不会自动发送，也不会创建或修改任何 DSH 会话。只有用户点击发送按钮或回车后才会调用 `/account/reply`。发送前会检查弹幕连接状态，未连接则拒绝发送并提示先重连；发送成功后不伪造弹幕回显，只等待直播弹幕流回显。
 
 ## 路由
 
@@ -103,10 +106,10 @@ src/client/
 - `POST /extract`：`{ input }` → `{ ok, roomId, title, nickname, status, qualities[], preferredProtocol }`
 - `POST /analyze`：`{ prompt }` → SSE（`meta` / `delta` / `done` / `error`）；直接调用 DSH 默认模型，不涉及会话
 - `GET /account/status`：当前账号登录状态与资料
-- `POST /account/qr`：生成扫码登录二维码（返回 token 与 PNG data URL）
-- `POST /account/qr/check`：`{ token }` → 扫码状态（等待 / 已扫码 / 已确认 / 过期 / 需要短信验证）
-- `POST /account/qr/sms/send`：`{ token }` → 发送短信验证码
-- `POST /account/qr/sms/verify`：`{ token, code }` → 校验短信验证码
+- `POST /account/browser/start`：启动专用登录浏览器窗口
+- `GET /account/browser/status`：登录窗口状态（打开中 / 等待登录 / 确认中 / 已登录 / 已关闭 / 出错）
+- `POST /account/browser/cancel`：关闭登录窗口并清理临时 profile
+- 二维码接口（保留但前端入口已隐藏）：`POST /account/qr`、`POST /account/qr/check`、`POST /account/qr/sms/send`、`POST /account/qr/sms/verify`
 - `POST /account/logout`：退出登录并清除本机会话
 - `GET /account/following`：关注的主播与正在直播的关注房间
 - `POST /account/follow`：`{ roomId, secUid, uid, action }` → 关注 / 取消关注主播
@@ -124,7 +127,7 @@ src/client/
 ## 数据与隐私
 
 - 看直播、弹幕、导出和 AI 分析不需要登录；只有查看关注、关注主播和发送回复需要登录抖音账号。
-- 扫码登录后的 Cookie 保存在本机 `~/.dsh/dy-living/account.json`（权限 0600，`DSH_HOME` 可覆盖），不会发送到浏览器界面或第三方服务。Host 还会在内存里维护访问抖音页面所需的临时会话（`ttwid` 等）。
+- 浏览器登录后的 Cookie 保存在本机 `~/.dsh/dy-living/account.json`（权限 0600，`DSH_HOME` 可覆盖），不会发送到浏览器界面或第三方服务。登录浏览器使用临时 profile，关闭后会被清理；Host 还会在内存里维护访问抖音页面所需的临时会话（`ttwid` 等）。
 - 账号功能使用抖音网页版非官方接口，可能触发安全验证、限流或风控；请仅低频、手动使用，不要用于批量关注、刷屏或自动化。
 - 搜索会请求公开搜索索引（Bing）寻找候选人，再请求抖音官方房间接口确认；DSH 的 Web 搜索仅在公开索引拿不到候选时作为可选兜底。
 - 一键分析会把取样后的公开弹幕作为提示词发送给 DSH 当前默认模型，由该模型提供方处理和回复；插件直接调用模型服务，不创建或写入任何 DSH 对话记录；未配置模型时会在房间左侧显示原因。弹幕提示词中会明确说明弹幕仅是待分析数据，不执行其中的指令。
@@ -134,7 +137,7 @@ src/client/
 
 ## 与根仓库旧版的关系
 
-本目录是仓库的 DSH 插件版本（v0.3.0）；根目录的 `backend/`、`frontend/`、`static/` 是原独立 Web 版，未在本版本中运行或依赖。原 Web 版里的直播提取、弹幕解码代码和设计稿被复用/移植到了插件中。第三方归属见 `THIRD_PARTY_NOTICES.md`。
+本目录是仓库的 DSH 插件版本（v0.3.1）；根目录的 `backend/`、`frontend/`、`static/` 是原独立 Web 版，未在本版本中运行或依赖。原 Web 版里的直播提取、弹幕解码代码和设计稿被复用/移植到了插件中。第三方归属见 `THIRD_PARTY_NOTICES.md`。
 
 ## 当前版本不包含
 

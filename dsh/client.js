@@ -9738,10 +9738,16 @@
     bucketEmpty: "\u8FD8\u6CA1\u6709\u4FDD\u5B58\u7684\u623F\u95F4",
     accountTitle: "\u6296\u97F3\u8D26\u53F7",
     accountAria: "\u6296\u97F3\u8D26\u53F7\u4E0E\u5173\u6CE8",
-    accountIntro: "\u7528\u6296\u97F3 App \u626B\u7801\u767B\u5F55\uFF0C\u767B\u5F55\u6001\u53EA\u4FDD\u5B58\u5728\u672C\u673A\u3002",
+    accountIntro: "\u7528\u6D4F\u89C8\u5668\u6253\u5F00\u6296\u97F3\u5B98\u7F51\u767B\u5F55\uFF0C\u63D2\u4EF6\u4F1A\u4FDD\u5B58\u5B8C\u6574\u767B\u5F55 Cookie\uFF0C\u767B\u5F55\u6001\u53EA\u4FDD\u5B58\u5728\u672C\u673A\u3002",
     accountRisk: "\u4F7F\u7528\u7F51\u9875\u7248\u975E\u5B98\u65B9\u63A5\u53E3\uFF0C\u53EF\u80FD\u89E6\u53D1\u5B89\u5168\u9A8C\u8BC1\u6216\u98CE\u63A7\uFF1B\u8BF7\u4F4E\u9891\u3001\u624B\u52A8\u4F7F\u7528\u3002",
     accountChecking: "\u6B63\u5728\u68C0\u67E5\u767B\u5F55\u72B6\u6001\u2026",
     accountLogin: "\u626B\u7801\u767B\u5F55",
+    accountBrowserLogin: "\u6253\u5F00\u6D4F\u89C8\u5668\u767B\u5F55",
+    accountBrowserOpening: "\u6B63\u5728\u6253\u5F00\u767B\u5F55\u6D4F\u89C8\u5668\u2026",
+    accountBrowserWaiting: "\u8BF7\u5728\u767B\u5F55\u6D4F\u89C8\u5668\u4E2D\u5B8C\u6210\u6296\u97F3\u767B\u5F55\uFF0C\u6210\u529F\u540E\u4F1A\u81EA\u52A8\u4FDD\u5B58 Cookie",
+    accountBrowserCancel: "\u5173\u95ED\u767B\u5F55\u6D4F\u89C8\u5668",
+    accountBrowserClosed: "\u767B\u5F55\u6D4F\u89C8\u5668\u5DF2\u5173\u95ED\uFF0C\u672A\u68C0\u6D4B\u5230\u767B\u5F55",
+    accountBrowserHint: "\u4F1A\u6253\u5F00\u4E00\u4E2A\u72EC\u7ACB\u7684 Chrome / Edge \u7A97\u53E3\uFF1B\u767B\u5F55\u6210\u529F\u540E\u81EA\u52A8\u8BFB\u53D6\u5B8C\u6574 Cookie\uFF08\u542B HttpOnly\uFF09\u5E76\u5173\u95ED\u7A97\u53E3\u3002",
     accountRefreshQr: "\u5237\u65B0\u4E8C\u7EF4\u7801",
     accountQrLoading: "\u6B63\u5728\u751F\u6210\u4E8C\u7EF4\u7801\u2026",
     accountQrWaiting: "\u8BF7\u7528\u6296\u97F3 App \u626B\u7801",
@@ -9787,8 +9793,17 @@
     replySent: "\u56DE\u590D\u5DF2\u53D1\u9001",
     replyFailed: "\u56DE\u590D\u53D1\u9001\u5931\u8D25",
     replySuggestFailed: "AI \u751F\u6210\u56DE\u590D\u5931\u8D25",
-    replyNeedLogin: "\u8BF7\u5148\u626B\u7801\u767B\u5F55\u6296\u97F3\u8D26\u53F7\u518D\u56DE\u590D",
+    replyNeedLogin: "\u8BF7\u5148\u767B\u5F55\u6296\u97F3\u8D26\u53F7\u518D\u56DE\u590D",
+    replyNeedDanmaku: "\u5F39\u5E55\u8FDE\u63A5\u5DF2\u65AD\u5F00\uFF0C\u8BF7\u5148\u91CD\u8FDE\u5F39\u5E55\u540E\u56DE\u590D",
     replyEmpty: "\u56DE\u590D\u5185\u5BB9\u4E0D\u80FD\u4E3A\u7A7A",
+    replyFlowBadge: "AI \u56DE\u590D\u5EFA\u8BAE",
+    replyFlowViewer: "\u89C2\u4F17\u5F39\u5E55",
+    replyFlowRunning: "AI \u751F\u6210\u4E2D\u2026",
+    replyFlowDone: "\u5DF2\u751F\u6210",
+    replyFlowFailed: "\u751F\u6210\u5931\u8D25",
+    replyFlowFilled: "\u5DF2\u586B\u5165\u8F93\u5165\u6846\uFF0C\u7B49\u5F85\u53D1\u9001",
+    replyFlowSent: "\u5DF2\u53D1\u9001\u5230\u76F4\u64AD\u95F4",
+    replyFlowSendFailed: "\u53D1\u9001\u5931\u8D25",
     qualityLabels: {}
   };
   var EN = {
@@ -10003,10 +10018,16 @@
     bucketEmpty: "No saved rooms yet",
     accountTitle: "Douyin account",
     accountAria: "Douyin account and follows",
-    accountIntro: "Scan with the Douyin app. The session stays on this machine only.",
+    accountIntro: "Log in to Douyin in a browser; the plugin saves the full login cookie and keeps the session on this machine only.",
     accountRisk: "Uses unofficial web endpoints. Security checks or rate limits are possible; use manually and sparingly.",
     accountChecking: "Checking login status\u2026",
     accountLogin: "Scan to log in",
+    accountBrowserLogin: "Open browser login",
+    accountBrowserOpening: "Opening the login browser\u2026",
+    accountBrowserWaiting: "Finish logging in to Douyin in the login browser; the cookie is saved automatically",
+    accountBrowserCancel: "Close login browser",
+    accountBrowserClosed: "The login browser was closed before a login was detected",
+    accountBrowserHint: "Opens a dedicated Chrome / Edge window. After login it reads the full cookie jar (including HttpOnly) and closes the window.",
     accountRefreshQr: "Refresh QR code",
     accountQrLoading: "Generating QR code\u2026",
     accountQrWaiting: "Scan with the Douyin app",
@@ -10052,8 +10073,17 @@
     replySent: "Reply sent",
     replyFailed: "Could not send the reply",
     replySuggestFailed: "AI reply failed",
-    replyNeedLogin: "Scan to log in to Douyin before replying",
+    replyNeedLogin: "Log in to Douyin before replying",
+    replyNeedDanmaku: "Danmaku is disconnected \u2014 reconnect before replying",
     replyEmpty: "Reply cannot be empty",
+    replyFlowBadge: "AI reply suggestion",
+    replyFlowViewer: "Viewer comment",
+    replyFlowRunning: "Generating\u2026",
+    replyFlowDone: "Done",
+    replyFlowFailed: "Generation failed",
+    replyFlowFilled: "Inserted into the reply box \u2014 waiting to send",
+    replyFlowSent: "Sent to the live room",
+    replyFlowSendFailed: "Send failed",
     qualityLabels: {}
   };
   function qualityText(quality) {
@@ -10656,6 +10686,7 @@
       user: null,
       error: "",
       qr: null,
+      browserLogin: { status: "idle", error: "", openedAt: 0 },
       followingUsers: [],
       followingLive: [],
       followingStatus: "idle",
@@ -10674,6 +10705,8 @@
       sending: false,
       error: "",
       notice: "",
+      code: "",
+      flowId: "",
       focusAt: 0
     };
   }
@@ -10702,7 +10735,8 @@
       rightSidebarAvailable: false,
       analysis: null,
       account: idleAccount(),
-      reply: idleReply()
+      reply: idleReply(),
+      replyFlows: []
     };
     const listeners = /* @__PURE__ */ new Set();
     let disposed = false;
@@ -10714,8 +10748,10 @@
     let analysisSeq = 0;
     let accountInitStarted = false;
     let qrPollTimer = null;
+    let browserPollTimer = null;
     let qrSeq = 0;
     let replyNoticeTimer = null;
+    let replyFlowSeq = 0;
     let surfaceTimer = null;
     let statusPollTimer = null;
     let statusInFlight = false;
@@ -11493,6 +11529,9 @@
         connectedAt: nextState === "connected" ? dm.connectedAt || Date.now() : dm.connectedAt
       };
       emit({ danmaku: next });
+      if (nextState === "connected" && state.reply.code === "DANMAKU_DISCONNECTED") {
+        emit({ reply: { ...state.reply, error: "", notice: "", code: "" } });
+      }
       const index = findLastIndex(state.turns, (turn2) => turn2.pendingKind === "connect" || turn2.pendingKind === "danmaku");
       if (index < 0) return;
       const turn = cloneTurn(state.turns[index]);
@@ -11663,7 +11702,8 @@
         playback: idlePlayback(baseSurface),
         danmaku: idleDanmaku(),
         sessionStartedAt: null,
-        analysis: null
+        analysis: null,
+        replyFlows: []
       });
       const started = nowMs();
       let data;
@@ -11994,7 +12034,8 @@
         playback: idlePlayback(surface),
         danmaku: idleDanmaku(),
         sessionStartedAt: null,
-        analysis: null
+        analysis: null,
+        replyFlows: []
       });
     }
     function returnToWorkspace() {
@@ -12221,16 +12262,125 @@
       if (disposed) return;
       emit({ account: { ...state.account, ...patch } });
     }
+    function updateReplyFlow(flowId, patch) {
+      if (disposed || !flowId) return;
+      let changed = false;
+      const flows = state.replyFlows.map((flow) => {
+        if (flow.id !== flowId) return flow;
+        changed = true;
+        return { ...flow, ...patch };
+      });
+      if (changed) emit({ replyFlows: flows });
+    }
     function stopQrPoll() {
       if (qrPollTimer) {
         clearTimeout(qrPollTimer);
         qrPollTimer = null;
       }
     }
+    function stopBrowserPoll() {
+      if (browserPollTimer) {
+        clearTimeout(browserPollTimer);
+        browserPollTimer = null;
+      }
+    }
+    function scheduleBrowserPoll(delay = 1500) {
+      if (browserPollTimer || disposed) return;
+      browserPollTimer = setTimeout(() => {
+        browserPollTimer = null;
+        void pollBrowserLogin();
+      }, delay);
+    }
+    async function startBrowserLogin() {
+      if (disposed) return false;
+      stopQrPoll();
+      qrSeq += 1;
+      stopBrowserPoll();
+      patchAccount({
+        error: "",
+        qr: null,
+        browserLogin: { status: "opening", error: "", openedAt: Date.now() }
+      });
+      const data = await callApi("/account/browser/start", { method: "POST", body: {} });
+      if (disposed) return false;
+      if (!data?.ok) {
+        patchAccount({
+          browserLogin: {
+            status: "error",
+            error: data?.message || getCopy(state.lang).accountFailed,
+            openedAt: 0
+          }
+        });
+        return false;
+      }
+      patchAccount({
+        browserLogin: {
+          status: data.state || "opening",
+          error: data.error || "",
+          openedAt: Number(data.openedAt) || Date.now()
+        }
+      });
+      scheduleBrowserPoll();
+      return true;
+    }
+    async function pollBrowserLogin() {
+      if (disposed) return;
+      const current = state.account.browserLogin;
+      if (!current || !["opening", "waiting", "confirming"].includes(current.status)) return;
+      const data = await callApi("/account/browser/status");
+      if (disposed) return;
+      const latest = state.account.browserLogin;
+      if (!latest || !["opening", "waiting", "confirming"].includes(latest.status)) return;
+      if (!data?.ok) {
+        patchAccount({
+          browserLogin: {
+            ...latest,
+            status: "error",
+            error: data?.message || getCopy(state.lang).accountFailed
+          }
+        });
+        return;
+      }
+      if (data.state === "confirmed") {
+        patchAccount({
+          status: "loggedIn",
+          user: data.user || null,
+          error: "",
+          browserLogin: { ...latest, status: "confirmed", error: "" }
+        });
+        void refreshFollowing();
+        return;
+      }
+      if (data.state === "opening" || data.state === "waiting" || data.state === "confirming") {
+        patchAccount({
+          browserLogin: { ...latest, status: data.state, error: data.error || "" }
+        });
+        scheduleBrowserPoll();
+        return;
+      }
+      patchAccount({
+        browserLogin: {
+          ...latest,
+          status: data.state || "closed",
+          error: data.error || ""
+        }
+      });
+    }
+    async function cancelBrowserLogin() {
+      stopBrowserPoll();
+      const data = await callApi("/account/browser/cancel", { method: "POST", body: {} });
+      if (disposed) return data;
+      patchAccount({ browserLogin: { status: "idle", error: "", openedAt: 0 } });
+      return data;
+    }
     async function initAccount() {
       if (accountInitStarted || disposed) return;
       accountInitStarted = true;
-      patchAccount({ status: "loading", error: "" });
+      patchAccount({
+        status: "loading",
+        error: "",
+        browserLogin: { status: "idle", error: "", openedAt: 0 }
+      });
       const data = await callApi("/account/status");
       if (disposed) return;
       if (data?.ok) {
@@ -12248,10 +12398,12 @@
     async function startQrLogin() {
       if (disposed) return false;
       stopQrPoll();
+      stopBrowserPoll();
       const seq = ++qrSeq;
       patchAccount({
         error: "",
-        qr: { token: "", dataUrl: "", state: "loading", expireAt: 0, error: "", mfa: false, smsSent: false }
+        qr: { token: "", dataUrl: "", state: "loading", expireAt: 0, error: "", mfa: false, smsSent: false },
+        browserLogin: { status: "idle", error: "", openedAt: 0 }
       });
       const data = await callApi("/account/qr", { method: "POST", body: {} });
       if (disposed || seq !== qrSeq) return false;
@@ -12362,6 +12514,7 @@
     }
     async function logoutAccount() {
       stopQrPoll();
+      stopBrowserPoll();
       qrSeq += 1;
       const data = await callApi("/account/logout", { method: "POST", body: {} });
       if (disposed) return;
@@ -12457,12 +12610,12 @@
         replyNoticeTimer = null;
         if (disposed) return;
         if (state.reply.notice || state.reply.error) {
-          emit({ reply: { ...state.reply, notice: "", error: "" } });
+          emit({ reply: { ...state.reply, notice: "", error: "", code: "" } });
         }
       }, 3200);
     }
     function setReplyDraft(draft) {
-      emit({ reply: { ...state.reply, draft: String(draft ?? ""), error: "", notice: "" } });
+      emit({ reply: { ...state.reply, draft: String(draft ?? ""), error: "", notice: "", code: "" } });
     }
     function appendReplyMention(name) {
       const clean = String(name || "").trim();
@@ -12476,6 +12629,7 @@
           targetName: clean,
           error: "",
           notice: "",
+          code: "",
           focusAt: Date.now()
         }
       });
@@ -12485,17 +12639,39 @@
       const content = String(message?.content || "").trim();
       if (!content) return false;
       const messageId = String(message.id || "");
+      const name = String(message.user?.name || "").trim();
+      const roomId = state.activeRoomId || state.playback?.request?.roomId || "";
+      replyFlowSeq += 1;
+      const flowId = `rf${replyFlowSeq}`;
+      const flow = {
+        id: flowId,
+        roomId,
+        messageId,
+        userName: name,
+        question: content,
+        answer: "",
+        status: "running",
+        error: "",
+        sendError: "",
+        sent: false,
+        sentAt: 0,
+        provider: "",
+        model: "",
+        createdAt: Date.now()
+      };
       emit({
+        replyFlows: [...state.replyFlows, flow].slice(-20),
         reply: {
           ...state.reply,
+          flowId,
           busyId: messageId,
           targetId: messageId,
-          targetName: message.user?.name || "",
+          targetName: name,
           error: "",
-          notice: ""
+          notice: "",
+          code: ""
         }
       });
-      const roomId = state.activeRoomId || state.playback?.request?.roomId || "";
       const room = state.rooms.find((item) => item.roomId === roomId) || null;
       const data = await callApi("/reply/suggest", {
         method: "POST",
@@ -12509,16 +12685,25 @@
       });
       if (disposed) return false;
       if (!data?.ok) {
-        emit({ reply: { ...state.reply, busyId: "", error: data?.message || getCopy(state.lang).replySuggestFailed } });
+        const messageText = data?.message || getCopy(state.lang).replySuggestFailed;
+        updateReplyFlow(flowId, { status: "error", error: messageText });
+        emit({ reply: { ...state.reply, busyId: "", flowId: "", error: messageText } });
         scheduleReplyNoticeClear();
         return false;
       }
-      const name = String(message.user?.name || "").trim();
       const text = data.text || "";
+      updateReplyFlow(flowId, {
+        status: "done",
+        answer: text,
+        provider: data.provider || "",
+        model: data.model || "",
+        error: ""
+      });
       emit({
         reply: {
           ...state.reply,
           busyId: "",
+          flowId,
           targetId: messageId,
           targetName: name,
           draft: `${name ? `@${name} ` : ""}${text}`,
@@ -12541,13 +12726,37 @@
       }
       const roomId = String(roomIdOverride || state.activeRoomId || state.playback?.request?.roomId || "").trim();
       if (!roomId) return { ok: false, code: "NO_ROOM", message: "" };
+      if (state.danmaku.status !== "connected") {
+        const message = getCopy(state.lang).replyNeedDanmaku;
+        if (state.reply.flowId) updateReplyFlow(state.reply.flowId, { sendError: message });
+        emit({
+          reply: {
+            ...state.reply,
+            sending: false,
+            error: message,
+            notice: "",
+            code: "DANMAKU_DISCONNECTED"
+          }
+        });
+        return { ok: false, code: "DANMAKU_DISCONNECTED", message };
+      }
       emit({ reply: { ...state.reply, sending: true, error: "", notice: "" } });
       const data = await callApi("/account/reply", { method: "POST", body: { roomId, content } });
       if (disposed) return data;
       if (!data?.ok) {
-        emit({ reply: { ...state.reply, sending: false, error: data?.message || getCopy(state.lang).replyFailed, notice: "" } });
+        const messageText = data?.message || getCopy(state.lang).replyFailed;
+        if (state.reply.flowId) updateReplyFlow(state.reply.flowId, { sendError: messageText });
+        emit({ reply: { ...state.reply, sending: false, error: messageText, notice: "" } });
         scheduleReplyNoticeClear();
         return data || { ok: false };
+      }
+      if (state.reply.flowId) {
+        updateReplyFlow(state.reply.flowId, {
+          sent: true,
+          sentAt: Date.now(),
+          answer: content,
+          sendError: ""
+        });
       }
       emit({
         reply: {
@@ -12556,8 +12765,10 @@
           draft: "",
           targetId: "",
           targetName: "",
+          flowId: "",
           error: "",
-          notice: getCopy(state.lang).replySent
+          notice: getCopy(state.lang).replySent,
+          code: ""
         }
       });
       scheduleReplyNoticeClear();
@@ -12737,6 +12948,10 @@
         clearTimeout(qrPollTimer);
         qrPollTimer = null;
       }
+      if (browserPollTimer) {
+        clearTimeout(browserPollTimer);
+        browserPollTimer = null;
+      }
       if (replyNoticeTimer) {
         clearTimeout(replyNoticeTimer);
         replyNoticeTimer = null;
@@ -12814,6 +13029,9 @@
       openRightSidebar,
       initAccount,
       startQrLogin,
+      startBrowserLogin,
+      pollBrowserLogin,
+      cancelBrowserLogin,
       pollQr,
       sendQrSms,
       verifyQrSms,
@@ -13113,6 +13331,8 @@
 .dv-dm-iconbtn:hover { background: var(--dv-hover); color: var(--dv-text); }
 .dv-dm-retry { height: 24px; padding: 0 8px; border: 1px solid var(--dv-border); border-radius: 7px; background: transparent; color: var(--dv-text2); font-size: 11px; cursor: pointer; white-space: nowrap; }
 .dv-dm-retry:hover { background: var(--dv-hover); color: var(--dv-text); }
+.dv-dm-retry-icon { color: var(--dv-rose); }
+.dv-dm-retry-icon:hover { color: var(--dv-text); }
 .dv-dm-feed { position: relative; flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 13px 15px 22px; scrollbar-width: thin; scrollbar-color: var(--dv-border-strong) transparent; overscroll-behavior: contain; }
 .dv-dm-row { display: flex; align-items: flex-start; gap: 8px; min-height: 20px; flex: none; font-size: 12.5px; line-height: 1.5; }
 .dv-dm-avatar { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; flex: none; overflow: hidden; color: #fff; font-size: 9px; font-weight: 600; background: linear-gradient(135deg, #667999, #8a6e91); user-select: none; }
@@ -13216,8 +13436,10 @@ body:not([data-ds-dark-theme]) .dv-dm-name { color: #53689e; }
 .dv-favorites-bar { width: 100%; max-width: 694px; margin: 0 auto 9px; min-width: 0; display: flex; align-items: center; gap: 8px; }
 .dv-favorites-label { flex: none; display: inline-flex; align-items: center; gap: 5px; color: var(--dv-text3); font-size: 11.5px; white-space: nowrap; }
 .dv-favorites-label .dv-icon { color: #f7b731; }
-.dv-favorites-scroll { min-width: 0; display: flex; align-items: center; gap: 7px; overflow-x: auto; padding: 2px 1px; scrollbar-width: none; }
-.dv-favorites-scroll::-webkit-scrollbar { display: none; }
+.dv-favorites-scroll { flex: 1 1 auto; min-width: 0; max-width: 100%; display: flex; align-items: center; gap: 7px; overflow-x: auto; overflow-y: hidden; padding: 2px 1px 5px; scrollbar-width: thin; scrollbar-color: var(--dv-border-strong) transparent; }
+.dv-favorites-scroll::-webkit-scrollbar { height: 6px; display: block; }
+.dv-favorites-scroll::-webkit-scrollbar-thumb { background: var(--dv-border-strong); border-radius: 999px; }
+.dv-favorites-scroll::-webkit-scrollbar-track { background: transparent; }
 .dv-favorite-btn { flex: none; height: 28px; padding: 0 9px 0 8px; display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--dv-border); border-radius: 9px; background: var(--dv-surface1); color: var(--dv-text2); font-size: 12px; white-space: nowrap; cursor: pointer; }
 .dv-favorite-btn:hover { background: var(--dv-hover); color: var(--dv-text); }
 .dv-favorite-btn.is-active { border-color: color-mix(in srgb, var(--dv-blue) 55%, var(--dv-border)); background: var(--dv-blue-soft); color: var(--dv-text); }
@@ -13307,10 +13529,16 @@ body:not([data-ds-dark-theme]) .dv-dm-name { color: #53689e; }
 .dv-player-card.is-compact .dv-autoplay-note { bottom: 6px; padding: 4px 8px; font-size: 10px; }
 
 /* empty / hero */
-.dv-empty { flex: 1; min-height: 0; display: flex; align-items: flex-start; justify-content: center; padding: 20px 36px 64px; overflow-y: auto; }
-.dv-empty-inner { width: 100%; max-width: 800px; margin: auto; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.dv-empty { flex: 1; min-height: 0; display: flex; align-items: stretch; justify-content: center; padding: 20px 36px 24px; overflow: hidden; }
+.dv-empty-inner { width: 100%; max-width: 800px; height: 100%; min-height: 0; margin: 0 auto; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.dv-empty-inner > * { flex: none; }
 .dv-empty-inner > .dv-favorites-bar { margin-top: 22px; }
 .dv-discovery-hero { width: 100%; margin-top: 26px; padding: 20px; border: 1px solid var(--dv-border); border-radius: 20px; background: color-mix(in srgb, var(--dv-surface1) 60%, transparent); text-align: left; }
+.dv-empty-inner > .dv-discovery-hero { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+.dv-empty .dv-discovery { flex: 1 1 auto; min-height: 0; }
+.dv-empty .dv-discovery > .dv-discover-section:last-child { flex: 1 1 auto; min-height: 0; }
+.dv-empty .dv-discover-active { flex: 1 1 auto; min-height: 0; }
+.dv-empty .dv-discover-active > .dv-discover-rooms { flex: 1 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--dv-border-strong) transparent; }
 .dv-hero-mark { width: 62px; height: 62px; display: grid; place-items: center; border-radius: 20px; background: linear-gradient(145deg, color-mix(in srgb, var(--dv-blue) 12%, var(--dv-surface1)) 0%, var(--dv-surface1) 55%, color-mix(in srgb, var(--dv-rose) 11%, var(--dv-surface1)) 100%); border: 1px solid var(--dv-border); box-shadow: 0 10px 28px rgba(0,0,0,.1), inset 0 1px 0 rgba(255,255,255,.3); color: var(--dv-text); }
 [data-ds-dark-theme] .dv-hero-mark { box-shadow: 0 10px 28px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.06); }
 .dv-hero-title { margin: 20px 0 0; font-size: 30px; line-height: 1.35; font-weight: 600; letter-spacing: -.035em; color: var(--dv-text); }
@@ -13441,14 +13669,14 @@ body:not([data-ds-dark-theme]) .dv-dm-name { color: #53689e; }
 .dv-account-refresh:hover:not(:disabled) { background: var(--dv-hover); color: var(--dv-text); }
 .dv-account-refresh .dv-spinner { width: 11px; height: 11px; }
 .dv-account-empty { padding: 12px; border: 1px dashed var(--dv-border); border-radius: 12px; color: var(--dv-text4); font-size: 12px; text-align: center; display: flex; align-items: center; justify-content: center; gap: 7px; }
-.dv-account-live-list { display: flex; flex-direction: column; gap: 6px; }
+.dv-account-live-list { display: flex; flex-direction: column; gap: 6px; height: 230px; overflow-y: auto; padding-right: 2px; scrollbar-width: thin; scrollbar-color: var(--dv-border-strong) transparent; }
 .dv-account-live { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; border: 1px solid var(--dv-border); border-radius: 12px; background: var(--dv-surface1); color: var(--dv-text); text-align: left; cursor: pointer; }
 .dv-account-live:hover { background: var(--dv-hover); }
 .dv-account-live-avatar { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; flex: none; font-size: 13px; }
 .dv-account-live-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
 .dv-account-live-name { font-size: 12.5px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dv-account-live-title { color: var(--dv-text4); font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.dv-account-user-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.dv-account-user-list { display: flex; flex-wrap: wrap; gap: 6px; height: 300px; overflow-y: auto; align-content: flex-start; padding-right: 2px; scrollbar-width: thin; scrollbar-color: var(--dv-border-strong) transparent; }
 .dv-account-user { display: inline-flex; align-items: center; gap: 5px; max-width: 180px; padding: 4px 9px 4px 4px; border: 1px solid var(--dv-border); border-radius: 999px; background: var(--dv-surface1); }
 .dv-account-user-avatar { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; flex: none; font-size: 10px; }
 .dv-account-user-name { font-size: 11.5px; color: var(--dv-text2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -13477,6 +13705,12 @@ body:not([data-ds-dark-theme]) .dv-dm-name { color: #53689e; }
 .dv-danmaku-card.is-compact .dv-reply-input { font-size: 12px; }
 .dv-dm-notice { bottom: 94px; }
 .dv-danmaku-card.is-compact .dv-dm-notice { bottom: 90px; }
+
+/* AI reply suggestion flow in the transcript */
+.dv-reply-flow-question { display: flex; flex-direction: column; gap: 2px; align-items: flex-end; }
+.dv-reply-flow-who { color: var(--dv-text3); font-size: 10.5px; line-height: 1.4; }
+.dv-reply-flow-text { font-size: 13.5px; line-height: 1.6; }
+.dv-reply-flow-answer { white-space: pre-wrap; }
 
 /* responsive */
 @media (max-width: 1160px) {
@@ -13507,8 +13741,12 @@ body:not([data-ds-dark-theme]) .dv-dm-name { color: #53689e; }
   .dv-search-form { height: 42px; }
 }
 @media (max-height: 760px) {
-  .dv-empty { padding-bottom: 30px; align-items: flex-start; }
-  .dv-empty-inner { padding-top: 24px; }
+  .dv-empty { padding-bottom: 30px; align-items: flex-start; overflow-y: auto; }
+  .dv-empty-inner { height: auto; padding-top: 24px; }
+  .dv-empty-inner > .dv-discovery-hero { flex: none; }
+  .dv-empty .dv-discovery > .dv-discover-section:last-child,
+  .dv-empty .dv-discover-active { flex: none; }
+  .dv-empty .dv-discover-active > .dv-discover-rooms { flex: none; overflow-y: visible; }
 }
 @media (hover: none) {
   .dv-chip .dv-chip-remove { display: inline-grid; }
@@ -13605,8 +13843,23 @@ body:not([data-ds-dark-theme]) .dv-dm-name { color: #53689e; }
     return items;
   }
   function FavoritesBar({ store, state, c }) {
+    const { useEffect, useRef } = React;
     const favorites = favoriteItems(state);
-    return /* @__PURE__ */ React.createElement("div", { className: `dv-favorites-bar${favorites.length === 0 ? " is-empty" : ""}` }, /* @__PURE__ */ React.createElement("span", { className: "dv-favorites-label" }, /* @__PURE__ */ React.createElement(Icon, { name: "starFilled", size: 12 }), c.favoritesLabel), favorites.length === 0 ? /* @__PURE__ */ React.createElement("span", { className: "dv-favorites-empty" }, c.favoritesEmpty) : /* @__PURE__ */ React.createElement("div", { className: "dv-favorites-scroll" }, favorites.map((room) => {
+    const scrollRef = useRef(null);
+    useEffect(() => {
+      const el = scrollRef.current;
+      if (!el) return void 0;
+      const onWheel = (event) => {
+        if (el.scrollWidth <= el.clientWidth) return;
+        if (Math.abs(event.deltaY) > Math.abs(event.deltaX)) {
+          el.scrollLeft += event.deltaY;
+          event.preventDefault();
+        }
+      };
+      el.addEventListener("wheel", onWheel, { passive: false });
+      return () => el.removeEventListener("wheel", onWheel);
+    }, [favorites.length]);
+    return /* @__PURE__ */ React.createElement("div", { className: `dv-favorites-bar${favorites.length === 0 ? " is-empty" : ""}` }, /* @__PURE__ */ React.createElement("span", { className: "dv-favorites-label" }, /* @__PURE__ */ React.createElement(Icon, { name: "starFilled", size: 12 }), c.favoritesLabel), favorites.length === 0 ? /* @__PURE__ */ React.createElement("span", { className: "dv-favorites-empty" }, c.favoritesEmpty) : /* @__PURE__ */ React.createElement("div", { className: "dv-favorites-scroll", ref: scrollRef }, favorites.map((room) => {
       const info = roomStatusInfo(room.roomId, state, c, room.followed ? { online: true } : null);
       const name = room.nickname || room.title || `${c.roomIdFallback} ${room.roomId}`;
       const active = room.roomId === state.activeRoomId;
@@ -14410,7 +14663,17 @@ body:not([data-ds-dark-theme]) .dv-dm-name { color: #53689e; }
         onClick: () => store.setDanmakuPaused(!paused)
       },
       /* @__PURE__ */ React.createElement(Icon, { name: paused ? "play" : "pause", size: 14 })
-    ), status2 === "error" ? /* @__PURE__ */ React.createElement("button", { type: "button", className: "dv-dm-retry", onClick: () => store.retryDanmaku() }, c.dmRetry) : null)), /* @__PURE__ */ React.createElement("div", { className: "dv-dm-feed", ref: feedRef, onScroll: handleScroll, role: "log", "aria-label": c.dmTitle }, visible.length === 0 ? /* @__PURE__ */ React.createElement("div", { className: "dv-dm-empty" }, emptyText) : visible.map((message) => {
+    ), status2 === "error" ? /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        className: "dv-dm-iconbtn dv-dm-retry-icon",
+        "aria-label": c.dmRetry,
+        title: c.dmRetry,
+        onClick: () => store.retryDanmaku()
+      },
+      /* @__PURE__ */ React.createElement(Icon, { name: "retry", size: 14 })
+    ) : null)), /* @__PURE__ */ React.createElement("div", { className: "dv-dm-feed", ref: feedRef, onScroll: handleScroll, role: "log", "aria-label": c.dmTitle }, visible.length === 0 ? /* @__PURE__ */ React.createElement("div", { className: "dv-dm-empty" }, emptyText) : visible.map((message) => {
       if (message.type === "enter") {
         return /* @__PURE__ */ React.createElement("div", { key: message.id, className: "dv-dm-enter" }, /* @__PURE__ */ React.createElement("span", { className: "dv-enter-ic" }, /* @__PURE__ */ React.createElement(Icon, { name: "enter", size: 10 })), /* @__PURE__ */ React.createElement("span", null, message.user?.name || "", " ", message.content || ""));
       }
@@ -14467,7 +14730,7 @@ body:not([data-ds-dark-theme]) .dv-dm-name { color: #53689e; }
         className: "dv-reply-input",
         value: reply.draft,
         onChange: (event) => store.setReplyDraft(event.target.value),
-        placeholder: state.account.user ? c.replyPlaceholder : c.replyNeedLogin,
+        placeholder: !state.account.user ? c.replyNeedLogin : state.danmaku.status === "connected" ? c.replyPlaceholder : c.replyNeedDanmaku,
         "aria-label": c.replyInputAria,
         autoComplete: "off",
         enterKeyHint: "send",
@@ -14491,10 +14754,25 @@ body:not([data-ds-dark-theme]) .dv-dm-name { color: #53689e; }
       reply.sending ? /* @__PURE__ */ React.createElement("span", { className: "dv-spinner" }) : /* @__PURE__ */ React.createElement(Icon, { name: "arrowUp", size: 14 })
     ))), notice ? /* @__PURE__ */ React.createElement("div", { className: "dv-dm-notice", role: "status" }, notice) : null, /* @__PURE__ */ React.createElement("div", { className: "dv-dm-footer" }, /* @__PURE__ */ React.createElement("span", null, footerLeft), /* @__PURE__ */ React.createElement("span", null, footerRight)));
   }
+  function ReplyFlowView({ flow, c }) {
+    const running = flow.status === "running";
+    const failed = flow.status === "error";
+    const modelDetail = [flow.provider, flow.model].filter(Boolean).join(" \xB7 ");
+    let statusNode = /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", { className: "dv-check-mini" }, /* @__PURE__ */ React.createElement(Icon, { name: "check", size: 9 })), /* @__PURE__ */ React.createElement("span", null, c.replyFlowDone));
+    if (running) {
+      statusNode = /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", { className: "dv-spinner" }), /* @__PURE__ */ React.createElement("span", null, c.replyFlowRunning));
+    } else if (failed) {
+      statusNode = /* @__PURE__ */ React.createElement("span", null, c.replyFlowFailed);
+    }
+    return /* @__PURE__ */ React.createElement("div", { className: "dv-turn dv-reply-flow", "data-status": flow.status }, /* @__PURE__ */ React.createElement("div", { className: "dv-user-msg dv-reply-flow-question" }, /* @__PURE__ */ React.createElement("span", { className: "dv-reply-flow-who" }, flow.userName || c.replyFlowViewer), /* @__PURE__ */ React.createElement("span", { className: "dv-reply-flow-text" }, flow.question)), /* @__PURE__ */ React.createElement("div", { className: "dv-process" }, /* @__PURE__ */ React.createElement("div", { className: "dv-proc-row" }, /* @__PURE__ */ React.createElement("span", { className: "dv-proc-lead" }, /* @__PURE__ */ React.createElement(Icon, { name: "sparkles", size: 14 })), /* @__PURE__ */ React.createElement("span", { className: "dv-proc-title" }, c.replyFlowBadge), modelDetail ? /* @__PURE__ */ React.createElement("span", { className: "dv-proc-detail", title: modelDetail }, modelDetail) : null, /* @__PURE__ */ React.createElement("span", { className: `dv-proc-status${failed ? " is-error" : ""}` }, statusNode))), flow.answer ? /* @__PURE__ */ React.createElement("div", { className: "dv-assistant dv-reply-flow-answer" }, flow.answer) : null, failed ? /* @__PURE__ */ React.createElement("div", { className: "dv-analysis-error", role: "alert" }, flow.error || c.replySuggestFailed) : null, flow.sendError ? /* @__PURE__ */ React.createElement("div", { className: "dv-analysis-error", role: "alert" }, flow.sendError) : null, flow.answer ? /* @__PURE__ */ React.createElement(React.Fragment, null, !failed && !running ? /* @__PURE__ */ React.createElement("div", { className: "dv-analysis-note" }, flow.sent ? c.replyFlowSent : c.replyFlowFilled) : null, /* @__PURE__ */ React.createElement("div", { className: "dv-msg-actions" }, /* @__PURE__ */ React.createElement(CopyButton, { text: flow.answer, c }))) : null);
+  }
   function AccountModal({ store, state, c, onClose }) {
     const { useEffect, useState } = React;
+    const SHOW_QR_LOGIN = false;
     const account = state.account;
     const qr = account.qr;
+    const browser = account.browserLogin || { status: "idle", error: "", openedAt: 0 };
+    const browserBusy = browser.status === "opening" || browser.status === "waiting" || browser.status === "confirming";
     const user = account.user;
     const loggedIn = account.status === "loggedIn" && Boolean(user);
     const [smsCode, setSmsCode] = useState("");
@@ -14599,7 +14877,7 @@ body:not([data-ds-dark-theme]) .dv-dm-name { color: #53689e; }
         /* @__PURE__ */ React.createElement("span", { className: "dv-account-live-main" }, /* @__PURE__ */ React.createElement("span", { className: "dv-account-live-name" }, room.nickname || room.title || `${c.roomIdFallback} ${room.roomId}`), /* @__PURE__ */ React.createElement("span", { className: "dv-account-live-title" }, room.title || room.roomId)),
         /* @__PURE__ */ React.createElement("span", { className: "dv-pill" }, /* @__PURE__ */ React.createElement("span", { className: "dv-dot rose" }), c.live)
       );
-    }))), /* @__PURE__ */ React.createElement("div", { className: "dv-account-section" }, /* @__PURE__ */ React.createElement("div", { className: "dv-account-section-head" }, /* @__PURE__ */ React.createElement("span", null, c.accountFollowingUsers, " \xB7 ", account.followingUsers.length)), account.followingUsers.length === 0 ? /* @__PURE__ */ React.createElement("div", { className: "dv-account-empty" }, c.accountFollowingNoUsers) : /* @__PURE__ */ React.createElement("div", { className: "dv-account-user-list" }, account.followingUsers.slice(0, 100).map((item) => /* @__PURE__ */ React.createElement("span", { key: item.secUid || item.uid, className: "dv-account-user", title: item.nickname || item.uniqueId || item.uid }, item.avatar ? /* @__PURE__ */ React.createElement("img", { className: "dv-account-user-avatar", src: item.avatar, alt: "", referrerPolicy: "no-referrer" }) : /* @__PURE__ */ React.createElement("span", { className: "dv-account-user-avatar dv-account-avatar-fallback" }, (item.nickname || "?").slice(0, 1)), /* @__PURE__ */ React.createElement("span", { className: "dv-account-user-name" }, item.nickname || item.uniqueId || item.uid)))))) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("p", { className: "dv-account-intro" }, c.accountIntro), /* @__PURE__ */ React.createElement("p", { className: "dv-account-risk" }, /* @__PURE__ */ React.createElement(Icon, { name: "think", size: 14 }), c.accountRisk), account.status === "loading" ? /* @__PURE__ */ React.createElement("div", { className: "dv-account-empty" }, /* @__PURE__ */ React.createElement("span", { className: "dv-spinner" }), " ", c.accountChecking) : !qr ? /* @__PURE__ */ React.createElement(
+    }))), /* @__PURE__ */ React.createElement("div", { className: "dv-account-section" }, /* @__PURE__ */ React.createElement("div", { className: "dv-account-section-head" }, /* @__PURE__ */ React.createElement("span", null, c.accountFollowingUsers, " \xB7 ", account.followingUsers.length)), account.followingUsers.length === 0 ? /* @__PURE__ */ React.createElement("div", { className: "dv-account-empty" }, c.accountFollowingNoUsers) : /* @__PURE__ */ React.createElement("div", { className: "dv-account-user-list" }, account.followingUsers.map((item) => /* @__PURE__ */ React.createElement("span", { key: item.secUid || item.uid, className: "dv-account-user", title: item.nickname || item.uniqueId || item.uid }, item.avatar ? /* @__PURE__ */ React.createElement("img", { className: "dv-account-user-avatar", src: item.avatar, alt: "", referrerPolicy: "no-referrer" }) : /* @__PURE__ */ React.createElement("span", { className: "dv-account-user-avatar dv-account-avatar-fallback" }, (item.nickname || "?").slice(0, 1)), /* @__PURE__ */ React.createElement("span", { className: "dv-account-user-name" }, item.nickname || item.uniqueId || item.uid)))))) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("p", { className: "dv-account-intro" }, c.accountIntro), /* @__PURE__ */ React.createElement("p", { className: "dv-account-risk" }, /* @__PURE__ */ React.createElement(Icon, { name: "think", size: 14 }), c.accountRisk), account.status === "loading" ? /* @__PURE__ */ React.createElement("div", { className: "dv-account-empty" }, /* @__PURE__ */ React.createElement("span", { className: "dv-spinner" }), " ", c.accountChecking) : SHOW_QR_LOGIN ? !qr ? /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",
@@ -14645,7 +14923,24 @@ body:not([data-ds-dark-theme]) .dv-dm-name { color: #53689e; }
       },
       /* @__PURE__ */ React.createElement(Icon, { name: "refresh", size: 13 }),
       c.accountRefreshQr
-    ) : null)))));
+    ) : null) : /* @__PURE__ */ React.createElement("div", { className: "dv-account-browser-wrap" }, browserBusy ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "dv-account-qr-loading" }, /* @__PURE__ */ React.createElement("span", { className: "dv-spinner" })), /* @__PURE__ */ React.createElement("div", { className: "dv-account-qr-label" }, browser.status === "opening" ? c.accountBrowserOpening : c.accountBrowserWaiting), browser.error ? /* @__PURE__ */ React.createElement("div", { className: "dv-account-error" }, browser.error) : null, /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        className: "dv-btn subtle",
+        onClick: () => void store.cancelBrowserLogin()
+      },
+      c.accountBrowserCancel
+    )) : /* @__PURE__ */ React.createElement(React.Fragment, null, browser.status === "closed" ? /* @__PURE__ */ React.createElement("div", { className: "dv-account-error" }, c.accountBrowserClosed) : null, browser.status === "error" && browser.error ? /* @__PURE__ */ React.createElement("div", { className: "dv-account-error" }, browser.error) : null, /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        className: "dv-btn primary dv-account-login",
+        onClick: () => void store.startBrowserLogin()
+      },
+      /* @__PURE__ */ React.createElement(Icon, { name: "external", size: 16 }),
+      c.accountBrowserLogin
+    ), /* @__PURE__ */ React.createElement("p", { className: "dv-account-browser-hint" }, c.accountBrowserHint)))))));
   }
   function Topbar({
     store,
@@ -14846,7 +15141,7 @@ body:not([data-ds-dark-theme]) .dv-dm-name { color: #53689e; }
         stickToBottomRef.current = true;
       }
       if (stickToBottomRef.current) scroll.scrollTop = scroll.scrollHeight;
-    }, [state.turns, state.analysis?.answer, state.analysis?.status, state.analysis?.startedAt]);
+    }, [state.turns, state.replyFlows, state.analysis?.answer, state.analysis?.status, state.analysis?.startedAt]);
     const handleTranscriptScroll = () => {
       const scroll = transcriptRef.current;
       if (!scroll) return;
@@ -14909,6 +15204,10 @@ body:not([data-ds-dark-theme]) .dv-dm-name { color: #53689e; }
     };
     const closeAccount = () => {
       store.cancelQrLogin();
+      const browserStatus = state.account.browserLogin?.status;
+      if (browserStatus === "opening" || browserStatus === "waiting" || browserStatus === "confirming") {
+        void store.cancelBrowserLogin();
+      }
       setAccountOpen(false);
     };
     const runningLabel = playback.status === "loading" ? p.runningConnecting : surface === "audio" ? p.runningListening : p.runningWatching;
@@ -14937,7 +15236,7 @@ body:not([data-ds-dark-theme]) .dv-dm-name { color: #53689e; }
         inputRef,
         autoFocus: true
       }
-    )), /* @__PURE__ */ React.createElement("div", { className: "dv-hero-hint" }, c.emptyHint), /* @__PURE__ */ React.createElement("div", { className: "dv-hero-features" }, c.features.map((feature) => /* @__PURE__ */ React.createElement("span", { key: feature, className: "dv-hf" }, /* @__PURE__ */ React.createElement(Icon, { name: "check", size: 12 }), feature))), /* @__PURE__ */ React.createElement(FavoritesBar, { store, state, c }), /* @__PURE__ */ React.createElement("div", { className: "dv-discovery-hero" }, /* @__PURE__ */ React.createElement(DiscoveryPanel, { store, state, c })))) : /* @__PURE__ */ React.createElement("div", { className: "dv-body" }, /* @__PURE__ */ React.createElement("section", { className: "dv-transcript-col", "aria-label": c.workspaceName }, /* @__PURE__ */ React.createElement("div", { className: "dv-transcript-scroll", ref: transcriptRef, onScroll: handleTranscriptScroll }, /* @__PURE__ */ React.createElement("div", { className: "dv-thread" }, state.turns.map((turn, index) => /* @__PURE__ */ React.createElement(React.Fragment, { key: turn.id }, /* @__PURE__ */ React.createElement(TurnView, { turn, store, c }), index < state.turns.length - 1 ? /* @__PURE__ */ React.createElement("div", { className: "dv-turn-gap" }) : null)), state.analysis ? /* @__PURE__ */ React.createElement(AnalysisTurn, { store, state, c }) : null, running && state.sessionStartedAt ? /* @__PURE__ */ React.createElement("div", { className: "dv-running-wrap" }, /* @__PURE__ */ React.createElement("div", { className: "dv-running-divider" }), /* @__PURE__ */ React.createElement("div", { className: "dv-running-row", role: "status", "aria-live": "off" }, /* @__PURE__ */ React.createElement(Whale, { size: 15 }), /* @__PURE__ */ React.createElement("span", null, p.runningTime(runningLabel, formatElapsed(state.sessionStartedAt, now2))))) : null)), /* @__PURE__ */ React.createElement("div", { className: "dv-composer-dock" }, /* @__PURE__ */ React.createElement(FavoritesBar, { store, state, c }), /* @__PURE__ */ React.createElement("div", { className: "dv-rooms-bar" }, /* @__PURE__ */ React.createElement("span", { className: "dv-rooms-label" }, c.roomsLabel, /* @__PURE__ */ React.createElement("span", { className: "dv-rooms-count" }, state.rooms.length)), /* @__PURE__ */ React.createElement("div", { className: "dv-rooms-scroll" }, state.rooms.map((room) => {
+    )), /* @__PURE__ */ React.createElement("div", { className: "dv-hero-hint" }, c.emptyHint), /* @__PURE__ */ React.createElement("div", { className: "dv-hero-features" }, c.features.map((feature) => /* @__PURE__ */ React.createElement("span", { key: feature, className: "dv-hf" }, /* @__PURE__ */ React.createElement(Icon, { name: "check", size: 12 }), feature))), /* @__PURE__ */ React.createElement(FavoritesBar, { store, state, c }), /* @__PURE__ */ React.createElement("div", { className: "dv-discovery-hero" }, /* @__PURE__ */ React.createElement(DiscoveryPanel, { store, state, c })))) : /* @__PURE__ */ React.createElement("div", { className: "dv-body" }, /* @__PURE__ */ React.createElement("section", { className: "dv-transcript-col", "aria-label": c.workspaceName }, /* @__PURE__ */ React.createElement("div", { className: "dv-transcript-scroll", ref: transcriptRef, onScroll: handleTranscriptScroll }, /* @__PURE__ */ React.createElement("div", { className: "dv-thread" }, state.turns.map((turn, index) => /* @__PURE__ */ React.createElement(React.Fragment, { key: turn.id }, /* @__PURE__ */ React.createElement(TurnView, { turn, store, c }), index < state.turns.length - 1 ? /* @__PURE__ */ React.createElement("div", { className: "dv-turn-gap" }) : null)), state.replyFlows.map((flow, index) => /* @__PURE__ */ React.createElement(React.Fragment, { key: flow.id }, state.turns.length > 0 || index > 0 ? /* @__PURE__ */ React.createElement("div", { className: "dv-turn-gap" }) : null, /* @__PURE__ */ React.createElement(ReplyFlowView, { flow, c }))), state.analysis ? /* @__PURE__ */ React.createElement(AnalysisTurn, { store, state, c }) : null, running && state.sessionStartedAt ? /* @__PURE__ */ React.createElement("div", { className: "dv-running-wrap" }, /* @__PURE__ */ React.createElement("div", { className: "dv-running-divider" }), /* @__PURE__ */ React.createElement("div", { className: "dv-running-row", role: "status", "aria-live": "off" }, /* @__PURE__ */ React.createElement(Whale, { size: 15 }), /* @__PURE__ */ React.createElement("span", null, p.runningTime(runningLabel, formatElapsed(state.sessionStartedAt, now2))))) : null)), /* @__PURE__ */ React.createElement("div", { className: "dv-composer-dock" }, /* @__PURE__ */ React.createElement(FavoritesBar, { store, state, c }), /* @__PURE__ */ React.createElement("div", { className: "dv-rooms-bar" }, /* @__PURE__ */ React.createElement("span", { className: "dv-rooms-label" }, c.roomsLabel, /* @__PURE__ */ React.createElement("span", { className: "dv-rooms-count" }, state.rooms.length)), /* @__PURE__ */ React.createElement("div", { className: "dv-rooms-scroll" }, state.rooms.map((room) => {
       const active = room.roomId === state.activeRoomId;
       const title = roomTitle(room, c);
       const liveTitle = typeof room.title === "string" ? room.title.trim() : "";

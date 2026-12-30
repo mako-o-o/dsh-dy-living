@@ -64,7 +64,24 @@ export function favoriteItems(state) {
 }
 
 export function FavoritesBar({ store, state, c }) {
+  const { useEffect, useRef } = React;
   const favorites = favoriteItems(state);
+  const scrollRef = useRef(null);
+
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return undefined;
+    const onWheel = (event) => {
+      if (el.scrollWidth <= el.clientWidth) return;
+      if (Math.abs(event.deltaY) > Math.abs(event.deltaX)) {
+        el.scrollLeft += event.deltaY;
+        event.preventDefault();
+      }
+    };
+    el.addEventListener('wheel', onWheel, { passive: false });
+    return () => el.removeEventListener('wheel', onWheel);
+  }, [favorites.length]);
+
   return (
     <div className={`dv-favorites-bar${favorites.length === 0 ? ' is-empty' : ''}`}>
       <span className="dv-favorites-label">
@@ -74,7 +91,7 @@ export function FavoritesBar({ store, state, c }) {
       {favorites.length === 0 ? (
         <span className="dv-favorites-empty">{c.favoritesEmpty}</span>
       ) : (
-        <div className="dv-favorites-scroll">
+        <div className="dv-favorites-scroll" ref={scrollRef}>
           {favorites.map((room) => {
             const info = roomStatusInfo(room.roomId, state, c, room.followed ? { online: true } : null);
             const name = room.nickname || room.title || `${c.roomIdFallback} ${room.roomId}`;

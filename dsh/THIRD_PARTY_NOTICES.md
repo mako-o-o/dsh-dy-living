@@ -43,6 +43,10 @@ The optional account, follow and live-reply features use Douyin's web passport a
 
 These references are listed for attribution and review. Before redistributing this plugin, review the upstream licenses and confirm whether any protocol-derived implementation needs additional permissions.
 
+## Browser login reference
+
+The browser-assisted login flow (launch a dedicated Chrome / Edge window with a temporary profile and read `Network.getAllCookies` over CDP) was informed by the MIT-licensed <https://github.com/miqian-nomad/dsh-douyin-watch> project. No source files from it are bundled; the implementation in `src/host/browser-login.js` was written for this plugin.
+
 ## esbuild
 
 - Build-time only (not redistributed); MIT License.

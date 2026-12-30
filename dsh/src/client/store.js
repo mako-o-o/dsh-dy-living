@@ -133,6 +133,7 @@ function idleAccount() {
     user: null,
     error: '',
     qr: null,
+    browserLogin: { status: 'idle', error: '', openedAt: 0 },
     followingUsers: [],
     followingLive: [],
     followingStatus: 'idle',
@@ -152,6 +153,8 @@ function idleReply() {
     sending: false,
     error: '',
     notice: '',
+    code: '',
+    flowId: '',
     focusAt: 0,
   };
 }
@@ -183,6 +186,7 @@ export function createStore() {
     analysis: null,
     account: idleAccount(),
     reply: idleReply(),
+    replyFlows: [],
   };
 
   const listeners = new Set();
@@ -195,8 +199,10 @@ export function createStore() {
   let analysisSeq = 0;
   let accountInitStarted = false;
   let qrPollTimer = null;
+  let browserPollTimer = null;
   let qrSeq = 0;
   let replyNoticeTimer = null;
+  let replyFlowSeq = 0;
   let surfaceTimer = null;
   let statusPollTimer = null;
   let statusInFlight = false;
@@ -1043,6 +1049,9 @@ export function createStore() {
       connectedAt: nextState === 'connected' ? (dm.connectedAt || Date.now()) : dm.connectedAt,
     };
     emit({ danmaku: next });
+    if (nextState === 'connected' && state.reply.code === 'DANMAKU_DISCONNECTED') {
+      emit({ reply: { ...state.reply, error: '', notice: '', code: '' } });
+    }
 
     const index = findLastIndex(state.turns, (turn) => turn.pendingKind === 'connect' || turn.pendingKind === 'danmaku');
     if (index < 0) return;
@@ -1232,6 +1241,7 @@ export function createStore() {
       danmaku: idleDanmaku(),
       sessionStartedAt: null,
       analysis: null,
+      replyFlows: [],
     });
 
     const started = nowMs();
@@ -1587,6 +1597,7 @@ export function createStore() {
       danmaku: idleDanmaku(),
       sessionStartedAt: null,
       analysis: null,
+      replyFlows: [],
     });
   }
 
@@ -1845,6 +1856,17 @@ export function createStore() {
     emit({ account: { ...state.account, ...patch } });
   }
 
+  function updateReplyFlow(flowId, patch) {
+    if (disposed || !flowId) return;
+    let changed = false;
+    const flows = state.replyFlows.map((flow) => {
+      if (flow.id !== flowId) return flow;
+      changed = true;
+      return { ...flow, ...patch };
+    });
+    if (changed) emit({ replyFlows: flows });
+  }
+
   function stopQrPoll() {
     if (qrPollTimer) {
       clearTimeout(qrPollTimer);
@@ -1852,10 +1874,114 @@ export function createStore() {
     }
   }
 
+  function stopBrowserPoll() {
+    if (browserPollTimer) {
+      clearTimeout(browserPollTimer);
+      browserPollTimer = null;
+    }
+  }
+
+  function scheduleBrowserPoll(delay = 1500) {
+    if (browserPollTimer || disposed) return;
+    browserPollTimer = setTimeout(() => {
+      browserPollTimer = null;
+      void pollBrowserLogin();
+    }, delay);
+  }
+
+  async function startBrowserLogin() {
+    if (disposed) return false;
+    stopQrPoll();
+    qrSeq += 1;
+    stopBrowserPoll();
+    patchAccount({
+      error: '',
+      qr: null,
+      browserLogin: { status: 'opening', error: '', openedAt: Date.now() },
+    });
+    const data = await callApi('/account/browser/start', { method: 'POST', body: {} });
+    if (disposed) return false;
+    if (!data?.ok) {
+      patchAccount({
+        browserLogin: {
+          status: 'error',
+          error: data?.message || getCopy(state.lang).accountFailed,
+          openedAt: 0,
+        },
+      });
+      return false;
+    }
+    patchAccount({
+      browserLogin: {
+        status: data.state || 'opening',
+        error: data.error || '',
+        openedAt: Number(data.openedAt) || Date.now(),
+      },
+    });
+    scheduleBrowserPoll();
+    return true;
+  }
+
+  async function pollBrowserLogin() {
+    if (disposed) return;
+    const current = state.account.browserLogin;
+    if (!current || !['opening', 'waiting', 'confirming'].includes(current.status)) return;
+    const data = await callApi('/account/browser/status');
+    if (disposed) return;
+    const latest = state.account.browserLogin;
+    if (!latest || !['opening', 'waiting', 'confirming'].includes(latest.status)) return;
+    if (!data?.ok) {
+      patchAccount({
+        browserLogin: {
+          ...latest,
+          status: 'error',
+          error: data?.message || getCopy(state.lang).accountFailed,
+        },
+      });
+      return;
+    }
+    if (data.state === 'confirmed') {
+      patchAccount({
+        status: 'loggedIn',
+        user: data.user || null,
+        error: '',
+        browserLogin: { ...latest, status: 'confirmed', error: '' },
+      });
+      void refreshFollowing();
+      return;
+    }
+    if (data.state === 'opening' || data.state === 'waiting' || data.state === 'confirming') {
+      patchAccount({
+        browserLogin: { ...latest, status: data.state, error: data.error || '' },
+      });
+      scheduleBrowserPoll();
+      return;
+    }
+    patchAccount({
+      browserLogin: {
+        ...latest,
+        status: data.state || 'closed',
+        error: data.error || '',
+      },
+    });
+  }
+
+  async function cancelBrowserLogin() {
+    stopBrowserPoll();
+    const data = await callApi('/account/browser/cancel', { method: 'POST', body: {} });
+    if (disposed) return data;
+    patchAccount({ browserLogin: { status: 'idle', error: '', openedAt: 0 } });
+    return data;
+  }
+
   async function initAccount() {
     if (accountInitStarted || disposed) return;
     accountInitStarted = true;
-    patchAccount({ status: 'loading', error: '' });
+    patchAccount({
+      status: 'loading',
+      error: '',
+      browserLogin: { status: 'idle', error: '', openedAt: 0 },
+    });
     const data = await callApi('/account/status');
     if (disposed) return;
     if (data?.ok) {
@@ -1874,10 +2000,12 @@ export function createStore() {
   async function startQrLogin() {
     if (disposed) return false;
     stopQrPoll();
+    stopBrowserPoll();
     const seq = ++qrSeq;
     patchAccount({
       error: '',
       qr: { token: '', dataUrl: '', state: 'loading', expireAt: 0, error: '', mfa: false, smsSent: false },
+      browserLogin: { status: 'idle', error: '', openedAt: 0 },
     });
     const data = await callApi('/account/qr', { method: 'POST', body: {} });
     if (disposed || seq !== qrSeq) return false;
@@ -1994,6 +2122,7 @@ export function createStore() {
 
   async function logoutAccount() {
     stopQrPoll();
+    stopBrowserPoll();
     qrSeq += 1;
     const data = await callApi('/account/logout', { method: 'POST', body: {} });
     if (disposed) return;
@@ -2096,13 +2225,13 @@ export function createStore() {
       replyNoticeTimer = null;
       if (disposed) return;
       if (state.reply.notice || state.reply.error) {
-        emit({ reply: { ...state.reply, notice: '', error: '' } });
+        emit({ reply: { ...state.reply, notice: '', error: '', code: '' } });
       }
     }, 3200);
   }
 
   function setReplyDraft(draft) {
-    emit({ reply: { ...state.reply, draft: String(draft ?? ''), error: '', notice: '' } });
+    emit({ reply: { ...state.reply, draft: String(draft ?? ''), error: '', notice: '', code: '' } });
   }
 
   function appendReplyMention(name) {
@@ -2117,6 +2246,7 @@ export function createStore() {
         targetName: clean,
         error: '',
         notice: '',
+        code: '',
         focusAt: Date.now(),
       },
     });
@@ -2127,17 +2257,39 @@ export function createStore() {
     const content = String(message?.content || '').trim();
     if (!content) return false;
     const messageId = String(message.id || '');
+    const name = String(message.user?.name || '').trim();
+    const roomId = state.activeRoomId || state.playback?.request?.roomId || '';
+    replyFlowSeq += 1;
+    const flowId = `rf${replyFlowSeq}`;
+    const flow = {
+      id: flowId,
+      roomId,
+      messageId,
+      userName: name,
+      question: content,
+      answer: '',
+      status: 'running',
+      error: '',
+      sendError: '',
+      sent: false,
+      sentAt: 0,
+      provider: '',
+      model: '',
+      createdAt: Date.now(),
+    };
     emit({
+      replyFlows: [...state.replyFlows, flow].slice(-20),
       reply: {
         ...state.reply,
+        flowId,
         busyId: messageId,
         targetId: messageId,
-        targetName: message.user?.name || '',
+        targetName: name,
         error: '',
         notice: '',
+        code: '',
       },
     });
-    const roomId = state.activeRoomId || state.playback?.request?.roomId || '';
     const room = state.rooms.find((item) => item.roomId === roomId) || null;
     const data = await callApi('/reply/suggest', {
       method: 'POST',
@@ -2151,16 +2303,25 @@ export function createStore() {
     });
     if (disposed) return false;
     if (!data?.ok) {
-      emit({ reply: { ...state.reply, busyId: '', error: data?.message || getCopy(state.lang).replySuggestFailed } });
+      const messageText = data?.message || getCopy(state.lang).replySuggestFailed;
+      updateReplyFlow(flowId, { status: 'error', error: messageText });
+      emit({ reply: { ...state.reply, busyId: '', flowId: '', error: messageText } });
       scheduleReplyNoticeClear();
       return false;
     }
-    const name = String(message.user?.name || '').trim();
     const text = data.text || '';
+    updateReplyFlow(flowId, {
+      status: 'done',
+      answer: text,
+      provider: data.provider || '',
+      model: data.model || '',
+      error: '',
+    });
     emit({
       reply: {
         ...state.reply,
         busyId: '',
+        flowId,
         targetId: messageId,
         targetName: name,
         draft: `${name ? `@${name} ` : ''}${text}`,
@@ -2184,13 +2345,37 @@ export function createStore() {
     }
     const roomId = String(roomIdOverride || state.activeRoomId || state.playback?.request?.roomId || '').trim();
     if (!roomId) return { ok: false, code: 'NO_ROOM', message: '' };
+    if (state.danmaku.status !== 'connected') {
+      const message = getCopy(state.lang).replyNeedDanmaku;
+      if (state.reply.flowId) updateReplyFlow(state.reply.flowId, { sendError: message });
+      emit({
+        reply: {
+          ...state.reply,
+          sending: false,
+          error: message,
+          notice: '',
+          code: 'DANMAKU_DISCONNECTED',
+        },
+      });
+      return { ok: false, code: 'DANMAKU_DISCONNECTED', message };
+    }
     emit({ reply: { ...state.reply, sending: true, error: '', notice: '' } });
     const data = await callApi('/account/reply', { method: 'POST', body: { roomId, content } });
     if (disposed) return data;
     if (!data?.ok) {
-      emit({ reply: { ...state.reply, sending: false, error: data?.message || getCopy(state.lang).replyFailed, notice: '' } });
+      const messageText = data?.message || getCopy(state.lang).replyFailed;
+      if (state.reply.flowId) updateReplyFlow(state.reply.flowId, { sendError: messageText });
+      emit({ reply: { ...state.reply, sending: false, error: messageText, notice: '' } });
       scheduleReplyNoticeClear();
       return data || { ok: false };
+    }
+    if (state.reply.flowId) {
+      updateReplyFlow(state.reply.flowId, {
+        sent: true,
+        sentAt: Date.now(),
+        answer: content,
+        sendError: '',
+      });
     }
     emit({
       reply: {
@@ -2199,8 +2384,10 @@ export function createStore() {
         draft: '',
         targetId: '',
         targetName: '',
+        flowId: '',
         error: '',
         notice: getCopy(state.lang).replySent,
+        code: '',
       },
     });
     scheduleReplyNoticeClear();
@@ -2387,6 +2574,10 @@ export function createStore() {
       clearTimeout(qrPollTimer);
       qrPollTimer = null;
     }
+    if (browserPollTimer) {
+      clearTimeout(browserPollTimer);
+      browserPollTimer = null;
+    }
     if (replyNoticeTimer) {
       clearTimeout(replyNoticeTimer);
       replyNoticeTimer = null;
@@ -2471,6 +2662,9 @@ export function createStore() {
     openRightSidebar,
     initAccount,
     startQrLogin,
+    startBrowserLogin,
+    pollBrowserLogin,
+    cancelBrowserLogin,
     pollQr,
     sendQrSms,
     verifyQrSms,

@@ -1,7 +1,7 @@
 {
   "name": "dsh-dy-living",
-  "version": "0.3.0",
-  "description": "Play Douyin live streams inside DeepSeek Harness: discovery and search, favorite rooms with live status, a right-sidebar player, live danmaku export, inline default-model danmaku analysis, optional Douyin QR login with follows and manual replies, quality switching and an audio-only floating player.",
+  "version": "0.3.1",
+  "description": "Play Douyin live streams inside DeepSeek Harness: discovery and search, favorite rooms with live status, a right-sidebar player, live danmaku export, inline default-model danmaku analysis, optional Douyin browser login with follows and manual replies, quality switching and an audio-only floating player.",
   "type": "module",
   "main": "host/index.js",
   "icon": "./icon.svg",
