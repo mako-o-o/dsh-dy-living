@@ -29,7 +29,7 @@ DSH 插件：在 DeepSeek Harness 里看抖音直播。把直播间当作一轮�
 
 ## 安装
 
-在 DSH 0.4.0-rc.1 系列（< 0.5.0）中，用 DSH 的插件管理安装本目录（`dsh-dyLiving/dsh`）作为本地 bundle，或把本目录打包后安装。安装完成后默认在左侧插件菜单出现 **dyLiving**。
+在 DSH 0.4.0-rc.1 系列（< 0.5.0）中，用 DSH 的插件管理安装本目录（`dsh-dy-living/dsh`）作为本地 bundle，或把本目录打包后安装。安装完成后默认在左侧插件菜单出现 **dyLiving**。
 
 也可以从 npm 安装：`dsh plugin --profile desktop add dsh-dy-living`（当前版本 `0.3.1`），安装后重启 DSH。
 
